@@ -6,7 +6,7 @@
   const rand = Math.random;
 
   // ---------- animation speed (set in Settings) ----------
-  const SPEED_FACTOR = { normal: 1, fast: 0.35, instant: 0.08 };
+  const SPEED_FACTOR = { normal: 1, fast: 0.35, turbo: 0.12, instant: 0.04 };
   const Prefs = {
     speed() {
       try {

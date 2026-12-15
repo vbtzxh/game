@@ -38,7 +38,8 @@ Use the bottom dock to move between tabs (Home, Games, VIP, Settings). Wallet st
 - Games tab is a navigation stack: tapping a game pushes its page, and the back button returns to the list.
 - Each tab is a `WKWebView` that loads `web/index.html#<page>`. One HTML file serves every page; the hash picks the page.
 - Plinko allows several balls in the air at once. Other games run one round at a time.
-- Settings › Animation speed: Normal, Fast or Instant.
+- Settings › Animation speed: Normal, Fast, Turbo or Instant.
+- Bundle ID: `com.Super.Streak`.
 - Requires iOS 26 and Xcode 26 (the workflow uses a `macos-26` runner).
 - The wallet is written to `localStorage` in the web layer and mirrored to `UserDefaults` in SwiftUI. Changes are pushed to every open tab so they stay in sync.
 - Reset wallet shows a native SwiftUI confirmation alert.

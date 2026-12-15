@@ -1,7 +1,7 @@
 # XcodeGen spec. Generate the project with: cd ios && xcodegen generate
 name: Game
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.Super
   deploymentTarget:
     iOS: "26.0"
 settings:
@@ -33,7 +33,7 @@ targets:
           - UIInterfaceOrientationPortrait
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.luckystreak
+        PRODUCT_BUNDLE_IDENTIFIER: com.Super.Streak
         PRODUCT_NAME: LuckyStreak
         INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: NO

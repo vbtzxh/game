@@ -321,7 +321,8 @@ main { padding-bottom: 90px; }
 }
 .hero { text-align: center; }
 .hero .mult { margin: 4px 0; }
-.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.seg button { padding: 12px 2px; font-size: 12px; }
 .seg button.on {
   color: #001a0e;
   background: linear-gradient(#00ff9c, #00b36b);

@@ -3,11 +3,14 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const PAGES = ['lobby', 'chicken', 'plinko', 'mines', 'dice', 'limbo', 'vip', 'settings'];
+  const PAGES = ['home', 'games', 'chicken', 'plinko', 'mines', 'dice', 'limbo', 'vip', 'settings'];
   const GAMES = ['chicken', 'plinko', 'mines', 'dice', 'limbo'];
+  // Games that allow overlapping rounds (spam-friendly).
+  const CONCURRENT = { plinko: true };
   const GAME_LABEL = { chicken: 'CHICKEN ROAD', plinko: 'PLINKO', mines: 'MINES', dice: 'DICE', limbo: 'LIMBO' };
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const F = () => window.Prefs.factor();
 
   // ---------- presentation helpers ----------
   function countTo(el, to) {
@@ -157,13 +160,6 @@
             board.appendChild(peg);
           }
         }
-        const ball = document.createElement('div');
-        ball.className = 'ball';
-        ball.id = 'pl-ball';
-        ball.style.left = '50%';
-        ball.style.top = '0%';
-        board.appendChild(ball);
-
         const wrap = $('pl-buckets');
         wrap.innerHTML = '';
         table.forEach((m) => {
@@ -173,13 +169,30 @@
           wrap.appendChild(b);
         });
       },
-      moveBall(r, x) {
-        const ball = $('pl-ball');
-        ball.style.left = x + '%';
-        ball.style.top = ((r + 0.5) / (this._rows + 1) * 100) + '%';
+      // Each drop gets its own ball, so several can fall at once.
+      dropBall(rows) {
+        const board = $('pl-board');
+        const ball = document.createElement('div');
+        ball.className = 'ball';
+        ball.style.left = '50%';
+        ball.style.top = '0%';
+        board.appendChild(ball);
+        void ball.offsetWidth; // commit the start position before animating
+        return ball;
       },
-      highlight(k) {
-        [...$('pl-buckets').children].forEach((b, i) => b.classList.toggle('hit', i === k));
+      moveBall(ball, r, x, rows) {
+        ball.style.left = x + '%';
+        ball.style.top = ((r + 0.5) / (rows + 1) * 100) + '%';
+      },
+      removeBall(ball, delay) {
+        setTimeout(() => ball.remove(), delay * F());
+      },
+      highlight(k, rows) {
+        if (rows !== this._rows) return; // board was rebuilt for another row count
+        const b = $('pl-buckets').children[k];
+        if (!b) return;
+        b.classList.add('hit');
+        setTimeout(() => b.classList.remove('hit'), 600 * F());
       },
     },
 
@@ -232,54 +245,58 @@
   };
 
   // ---------- round flow ----------
-  let inRound = false;
+  const running = new Set();
 
-  function showResult(res, mult) {
+  function showResult(g, res, mult) {
+    const quiet = !!CONCURRENT[g]; // rapid-fire games skip the popup spam
     if (res.win) {
-      popup(mult >= 5 ? 'CASHED OUT!' : 'WIN!', 'win');
+      if (!quiet || mult >= 5) popup(mult >= 5 ? 'CASHED OUT!' : 'WIN!', 'win');
       if (mult >= 5) confetti();
       haptic('success');
     } else if (res.payout > 0) {
-      popup('SOME BACK', 'gold');
+      if (!quiet) popup('SOME BACK', 'gold');
       haptic('light');
     } else {
-      popup('BUSTED', 'loss');
+      if (!quiet) popup('BUSTED', 'loss');
       haptic('error');
     }
   }
 
   async function play(g) {
-    if (inRound) { toast('Finish the current round first'); return; }
+    const concurrent = !!CONCURRENT[g];
+    if (!concurrent && running.has(g)) { toast('Finish the current round first'); return; }
     const bet = bets[g].value();
     const err = Wallet.check(bet);
     if (err) { toast(err); haptic('error'); return; }
 
     const ui = UI[g];
     const levelBefore = Wallet.level();
-    inRound = true;
+    running.add(g);
     Wallet.place(bet);
-    lockControls(g, true);
+    if (!concurrent) lockControls(g, true);
 
     let res = null;
     try {
       const mult = await Games[g](bet, ui);
       res = Wallet.settle(bet, mult);
-      showResult(res, mult);
+      showResult(g, res, mult);
     } catch (e) {
       console.error(e);
       Wallet.refund(bet);
       toast('Round cancelled, bet refunded');
     } finally {
-      inRound = false;
-      lockControls(g, false);
-      ui.idle();
+      running.delete(g);
+      if (!concurrent) {
+        lockControls(g, false);
+        ui.idle();
+      }
       ui.action.onclick = () => play(g);
     }
     if (res && Wallet.level() > levelBefore) popup('LEVEL UP!', 'gold');
   }
 
   function resetWallet() {
-    if (inRound) { toast('Finish the round first'); return; }
+    if (running.size > 0) { toast('Finish the rounds in progress first'); return; }
     if (Native.isNative) { Native.send('confirmReset'); return; }
     if (window.confirm('Reset wallet to 1,000 virtual credits?')) Wallet.resetNow();
   }
@@ -302,18 +319,21 @@
   // ---------- navigation ----------
   function currentPage() {
     const h = location.hash.slice(1);
-    return PAGES.indexOf(h) >= 0 ? h : 'lobby';
+    return PAGES.indexOf(h) >= 0 ? h : 'home';
   }
+
+  // Which bottom tab a page belongs to (game pages live under GAMES).
+  function tabOf(p) { return GAMES.indexOf(p) >= 0 ? 'games' : p; }
 
   function showPage() {
     const p = currentPage();
     document.querySelectorAll('section[data-page]').forEach((s) => { s.hidden = s.dataset.page !== p; });
-    document.querySelectorAll('.dock a').forEach((a) => a.classList.toggle('on', a.dataset.go === p));
+    document.querySelectorAll('.dock a').forEach((a) => a.classList.toggle('on', a.dataset.go === tabOf(p)));
     window.scrollTo(0, 0);
   }
 
   function navigate(p) {
-    // Native shell: each tab is its own WebView, so ask the shell to change tab.
+    // Native shell: each tab is its own WebView, so ask the shell to change tab/push.
     if (Native.isNative) Native.send('navigate', { page: p });
     else location.hash = p;
   }
@@ -334,9 +354,9 @@
     });
 
     // Plinko board
-    UI.plinko.buildPlinko(UI.plinko.rows(), Games.tables[UI.plinko.rows()]);
+    UI.plinko.buildPlinko(UI.plinko.rows(), window.Games.tables[UI.plinko.rows()]);
     $('pl-rows').addEventListener('change', () => {
-      UI.plinko.buildPlinko(UI.plinko.rows(), Games.tables[UI.plinko.rows()]);
+      UI.plinko.buildPlinko(UI.plinko.rows(), window.Games.tables[UI.plinko.rows()]);
     });
 
     // Mines
@@ -346,16 +366,29 @@
     mineLeft();
 
     // Dice preview
+    const EDGE_PREVIEW = 0.99;
     const previewDice = () => {
       const t = UI.dice.target();
       const p = (UI.dice.isUnder() ? t : 100 - t) / 100;
       $('dc-target-val').textContent = t;
       $('dc-info').textContent = 'Win chance ' + (p * 100).toFixed(0) + '% · pays ' + (EDGE_PREVIEW / p).toFixed(2) + 'x';
     };
-    const EDGE_PREVIEW = 0.99;
     $('dc-target').addEventListener('input', previewDice);
     $('dc-mode').addEventListener('change', previewDice);
     previewDice();
+
+    // Settings: animation speed
+    const renderSpeed = () => {
+      const cur = window.Prefs.speed();
+      document.querySelectorAll('#speedSeg [data-speed]').forEach((b) => b.classList.toggle('on', b.dataset.speed === cur));
+    };
+    $('speedSeg').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-speed]');
+      if (!b) return;
+      window.Prefs.setSpeed(b.dataset.speed);
+      renderSpeed();
+    });
+    renderSpeed();
 
     // Wallet
     Wallet.on(refreshHud);

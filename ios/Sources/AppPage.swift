@@ -1,21 +1,32 @@
 import Foundation
 
-/// The tabs of the native slider. The raw value matches the page id used by web/index.html.
+/// Tabs and pages. The raw value is the page id in web/index.html (used as the URL hash).
 enum AppPage: String, CaseIterable, Identifiable {
-    case lobby, chicken, plinko, mines, dice, limbo, vip, settings
+    // Tab roots
+    case home, games, vip, settings
+    // Pushed from the Games tab
+    case chicken, plinko, mines, dice, limbo
 
     var id: String { rawValue }
 
-    var title: String {
+    var isGame: Bool {
         switch self {
-        case .lobby: return "LOBBY"
-        case .chicken: return "CHICKEN"
-        case .plinko: return "PLINKO"
-        case .mines: return "MINES"
-        case .dice: return "DICE"
-        case .limbo: return "LIMBO"
-        case .vip: return "VIP"
-        case .settings: return "SETTINGS"
+        case .chicken, .plinko, .mines, .dice, .limbo: return true
+        default: return false
         }
     }
+
+    var tab: AppTab {
+        switch self {
+        case .home: return .home
+        case .vip: return .vip
+        case .settings: return .settings
+        case .games, .chicken, .plinko, .mines, .dice, .limbo: return .games
+        }
+    }
+}
+
+/// The four bottom tabs of the native tab bar.
+enum AppTab: Hashable {
+    case home, games, vip, settings
 }

@@ -4,13 +4,33 @@
 
   const EDGE = 0.99;               // ~1% house edge on the "fair" multiplier
   const rand = Math.random;
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // ---------- animation speed (set in Settings) ----------
+  const SPEED_FACTOR = { normal: 1, fast: 0.35, instant: 0.08 };
+  const Prefs = {
+    speed() {
+      try {
+        const s = localStorage.getItem('ls.speed');
+        return SPEED_FACTOR[s] ? s : 'normal';
+      } catch (e) { return 'normal'; }
+    },
+    setSpeed(s) {
+      if (!SPEED_FACTOR[s]) return;
+      try { localStorage.setItem('ls.speed', s); } catch (e) { /* ignore */ }
+    },
+    factor() { return SPEED_FACTOR[Prefs.speed()]; },
+  };
+  window.Prefs = Prefs;
+
+  const F = () => Prefs.factor();
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms * F()));
   const fmtInt = (n) => Math.floor(n).toLocaleString('en-US');
 
   const animate = (ms, fn) => new Promise((resolve) => {
+    const dur = ms * F();
     const t0 = performance.now();
     const step = (now) => {
-      const p = Math.min(1, (now - t0) / ms);
+      const p = dur <= 0 ? 1 : Math.min(1, (now - t0) / dur);
       fn(p);
       if (p < 1) requestAnimationFrame(step); else resolve();
     };
@@ -47,7 +67,8 @@
       };
       const tick = (now) => {
         if (finished) return;
-        const t = (now - t0) / 1000;
+        // Speed setting scales how fast the multiplier climbs in real time.
+        const t = (now - t0) / 1000 / F();
         mult = 1 + 0.3 * t + 0.08 * t * t;
         if (cashed !== null) { ui.setMult(cashed); return finish(cashed, 'safe'); }
         if (mult >= crash) { ui.setMult(crash); ui.moveChicken(1 - 1 / crash); return finish(0, 'hit'); }
@@ -59,12 +80,11 @@
     });
   }
 
-  // ---------- PLINKO ----------
+  // ---------- PLINKO (drops can overlap) ----------
   async function plinko(bet, ui) {
     const rows = ui.rows();
     const table = TABLES[rows];
-    ui.action.disabled = true;
-    ui.buildPlinko(rows, table);
+    const ball = ui.dropBall(rows);
 
     const step = 100 / (rows + 1);
     const path = [];
@@ -74,13 +94,13 @@
       path.push(rights);
     }
     for (let r = 0; r < rows; r++) {
-      ui.moveBall(r, 50 + (path[r] - (r + 1) / 2) * step);
+      ui.moveBall(ball, r, 50 + (path[r] - (r + 1) / 2) * step, rows);
       await wait(120);
     }
-    ui.moveBall(rows, 50 + (rights - rows / 2) * step);
+    ui.moveBall(ball, rows, 50 + (rights - rows / 2) * step, rows);
     await wait(200);
-    ui.highlight(rights);
-    await wait(300);
+    ui.highlight(rights, rows);
+    ui.removeBall(ball, 300);
     return table[rights];
   }
 

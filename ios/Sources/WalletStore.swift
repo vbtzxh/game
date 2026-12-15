@@ -6,12 +6,14 @@ extension Notification.Name {
     static let walletReset = Notification.Name("luckyStreak.walletReset")
 }
 
-/// Native source of truth mirror for the web wallet (UserDefaults) plus shared UI state.
+/// Native mirror of the web wallet (UserDefaults) plus shared navigation and UI state.
 final class WalletStore: ObservableObject {
     private static let key = "luckyStreak.wallet.v1"
     private let defaults = UserDefaults.standard
 
-    @Published var selectedIndex: Int = 0
+    @Published var tab: AppTab = .home
+    /// Game pages pushed on top of the Games tab's root.
+    @Published var gamePath: [AppPage] = []
     @Published var toastMessage: String?
     @Published var showResetConfirm = false
 
@@ -32,6 +34,17 @@ final class WalletStore: ObservableObject {
         walletJSON = nil
         defaults.removeObject(forKey: Self.key)
         NotificationCenter.default.post(name: .walletReset, object: nil)
+    }
+
+    /// Switch tabs, or push a game onto the Games tab.
+    func open(_ page: AppPage) {
+        if page.isGame {
+            tab = .games
+            gamePath = [page]
+        } else {
+            gamePath = []
+            tab = page.tab
+        }
     }
 
     func showToast(_ message: String) {

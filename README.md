@@ -30,13 +30,16 @@ cd web && python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-Use the bottom dock to move between pages. Wallet state is kept in `localStorage`. If storage is disabled, the game falls back to in-memory state for the session.
+Use the bottom dock to move between tabs (Home, Games, VIP, Settings). Wallet state is kept in `localStorage`. If storage is disabled, the game falls back to in-memory state for the session.
 
 ## Native shell (SwiftUI)
 
-- Tabs: Lobby, Chicken, Plinko, Mines, Dice, Limbo, VIP, Settings.
-- A moving indicator sits under the active tab. Swipe left/right to change pages.
-- Each tab is a `WKWebView` that loads `web/index.html#<page>`.
+- Native iOS 26 tab bar (Liquid Glass): Home, Games, VIP, Settings.
+- Games tab is a navigation stack: tapping a game pushes its page, and the back button returns to the list.
+- Each tab is a `WKWebView` that loads `web/index.html#<page>`. One HTML file serves every page; the hash picks the page.
+- Plinko allows several balls in the air at once. Other games run one round at a time.
+- Settings › Animation speed: Normal, Fast or Instant.
+- Requires iOS 26 and Xcode 26 (the workflow uses a `macos-26` runner).
 - The wallet is written to `localStorage` in the web layer and mirrored to `UserDefaults` in SwiftUI. Changes are pushed to every open tab so they stay in sync.
 - Reset wallet shows a native SwiftUI confirmation alert.
 - Haptics and toasts are handled natively.

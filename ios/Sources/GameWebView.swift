@@ -94,9 +94,8 @@ struct GameWebView: UIViewRepresentable {
             case "toast":
                 store.showToast(payload["message"] as? String ?? "")
             case "navigate":
-                if let page = payload["page"] as? String,
-                   let index = AppPage.allCases.firstIndex(where: { $0.rawValue == page }) {
-                    DispatchQueue.main.async { self.store.selectedIndex = index }
+                if let raw = payload["page"] as? String, let page = AppPage(rawValue: raw) {
+                    DispatchQueue.main.async { self.store.open(page) }
                 }
             case "confirmReset":
                 DispatchQueue.main.async { self.store.showResetConfirm = true }

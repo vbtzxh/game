@@ -307,7 +307,26 @@ button:active:not(:disabled) { transform: scale(.98); }
 .dock a.on { color: var(--green); }
 main { padding-bottom: 90px; }
 .native .dock { display: none; }
-.native main { padding-bottom: 24px; }
+.native main { padding-bottom: 110px; }
+.native .back { display: none; }
+.native .toast { bottom: 110px; }
+
+.back {
+  display: inline-block;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font: 700 12px var(--mono);
+  letter-spacing: .1em;
+  text-decoration: none;
+}
+.hero { text-align: center; }
+.hero .mult { margin: 4px 0; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.seg button.on {
+  color: #001a0e;
+  background: linear-gradient(#00ff9c, #00b36b);
+  border-color: transparent;
+}
 
 footer.fine {
   text-align: center;
@@ -353,7 +372,6 @@ footer.fine {
   max-width: 90vw;
   text-align: center;
 }
-.native .toast { bottom: 24px; }
 #fx {
   position: fixed;
   inset: 0;

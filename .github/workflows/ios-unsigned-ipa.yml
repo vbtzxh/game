@@ -7,6 +7,7 @@ on:
 
 jobs:
   build:
+    # iOS 26 SDK (Liquid Glass tab bar) requires Xcode 26 on a macOS 26 runner.
     runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4

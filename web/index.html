@@ -25,21 +25,37 @@
   <div class="ticker"><div class="ticker-track" id="ticker"></div></div>
 
   <main>
-    <!-- LOBBY -->
-    <section class="page" data-page="lobby" hidden>
-      <h1>LOBBY</h1>
+    <!-- HOME -->
+    <section class="page" data-page="home" hidden>
+      <h1>HOME</h1>
+      <div class="panel hero">
+        <span class="label">HOT RIGHT NOW</span>
+        <div class="mult">PLINKO</div>
+        <p class="stats">Spam the drop. Corners pay 10x.</p>
+        <button class="action" data-go="plinko">PLAY PLINKO</button>
+      </div>
+      <div class="cards">
+        <button class="card" data-go="chicken"><b>🐔 CHICKEN ROAD</b><span>Cash out before the hit · up to 10x</span></button>
+        <button class="card" data-go="mines"><b>💣 MINES</b><span>Pick the gems, dodge the bombs</span></button>
+        <button class="card" data-go="vip"><b>👑 YOUR VIP</b><span>More play means bigger bets and boosts</span></button>
+      </div>
+    </section>
+
+    <!-- GAMES -->
+    <section class="page" data-page="games" hidden>
+      <h1>GAMES</h1>
       <div class="cards">
         <button class="card" data-go="chicken"><b>🐔 CHICKEN ROAD</b><span>Cash out before the hit · up to 10x</span></button>
         <button class="card" data-go="plinko"><b>🔻 PLINKO</b><span>Drop it. Pray. Corners pay 10x</span></button>
         <button class="card" data-go="mines"><b>💣 MINES</b><span>Pick the gems, dodge the bombs</span></button>
         <button class="card" data-go="dice"><b>🎲 DICE</b><span>Roll under. Roll over. Feel it.</span></button>
         <button class="card" data-go="limbo"><b>🚀 LIMBO</b><span>How high can the rocket go?</span></button>
-        <button class="card" data-go="vip"><b>👑 VIP</b><span>More play means bigger bets and boosts</span></button>
       </div>
     </section>
 
     <!-- CHICKEN ROAD -->
     <section class="page" data-page="chicken" hidden>
+      <a class="back" data-go="games">← GAMES</a>
       <h1>CHICKEN ROAD</h1>
       <div class="panel">
         <div class="mult" id="ch-mult">1.00x</div>
@@ -51,8 +67,9 @@
       </div>
     </section>
 
-    <!-- PLINKO -->
+    <!-- PLINKO (rounds can overlap: spam away) -->
     <section class="page" data-page="plinko" hidden>
+      <a class="back" data-go="games">← GAMES</a>
       <h1>PLINKO</h1>
       <div class="panel">
         <label class="field">ROWS
@@ -70,6 +87,7 @@
 
     <!-- MINES -->
     <section class="page" data-page="mines" hidden>
+      <a class="back" data-go="games">← GAMES</a>
       <h1>MINES</h1>
       <div class="panel">
         <div class="mult" id="mn-mult">1.00x</div>
@@ -88,6 +106,7 @@
 
     <!-- DICE -->
     <section class="page" data-page="dice" hidden>
+      <a class="back" data-go="games">← GAMES</a>
       <h1>DICE</h1>
       <div class="panel">
         <div class="roll" id="dc-roll">--.--</div>
@@ -108,6 +127,7 @@
 
     <!-- LIMBO -->
     <section class="page" data-page="limbo" hidden>
+      <a class="back" data-go="games">← GAMES</a>
       <h1>LIMBO</h1>
       <div class="panel">
         <div class="lane"><div class="rocket" id="lb-rocket">🚀</div></div>
@@ -142,6 +162,15 @@
     <section class="page" data-page="settings" hidden>
       <h1>SETTINGS</h1>
       <div class="panel">
+        <span class="label">ANIMATION SPEED</span>
+        <div class="seg" id="speedSeg">
+          <button type="button" data-speed="normal">NORMAL</button>
+          <button type="button" data-speed="fast">FAST</button>
+          <button type="button" data-speed="instant">INSTANT</button>
+        </div>
+        <p class="stats">Fast and Instant shorten ball drops, dice rolls, rocket launches and the chicken run.</p>
+      </div>
+      <div class="panel">
         <label class="toggle"><input type="checkbox" id="hapticToggle"> Haptics</label>
       </div>
       <div class="panel">
@@ -154,12 +183,8 @@
   </main>
 
   <nav class="dock">
-    <a href="#lobby" data-go="lobby">LOBBY</a>
-    <a href="#chicken" data-go="chicken">CHICKEN</a>
-    <a href="#plinko" data-go="plinko">PLINKO</a>
-    <a href="#mines" data-go="mines">MINES</a>
-    <a href="#dice" data-go="dice">DICE</a>
-    <a href="#limbo" data-go="limbo">LIMBO</a>
+    <a href="#home" data-go="home">HOME</a>
+    <a href="#games" data-go="games">GAMES</a>
     <a href="#vip" data-go="vip">VIP</a>
     <a href="#settings" data-go="settings">SETTINGS</a>
   </nav>

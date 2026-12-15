@@ -1,0 +1,6 @@
+.DS_Store
+ios/Game.xcodeproj/
+ios/build/
+ios/Payload/
+ios/*.ipa
+*.ipa

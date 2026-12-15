@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Lucky Streak</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="hud">
+    <div>
+      <span class="label">BALANCE</span>
+      <span id="balance" class="num">0</span>
+    </div>
+    <div>
+      <span class="label">BET</span>
+      <span id="hudBet" class="num">10</span>
+    </div>
+    <div>
+      <span class="label">VIP <span id="level">1</span></span>
+      <div class="bar"><i id="levelBar"></i></div>
+    </div>
+  </header>
+  <div class="ticker"><div class="ticker-track" id="ticker"></div></div>
+
+  <main>
+    <!-- LOBBY -->
+    <section class="page" data-page="lobby" hidden>
+      <h1>LOBBY</h1>
+      <div class="cards">
+        <button class="card" data-go="chicken"><b>🐔 CHICKEN ROAD</b><span>Cash out before the hit · up to 10x</span></button>
+        <button class="card" data-go="plinko"><b>🔻 PLINKO</b><span>Drop it. Pray. Corners pay 10x</span></button>
+        <button class="card" data-go="mines"><b>💣 MINES</b><span>Pick the gems, dodge the bombs</span></button>
+        <button class="card" data-go="dice"><b>🎲 DICE</b><span>Roll under. Roll over. Feel it.</span></button>
+        <button class="card" data-go="limbo"><b>🚀 LIMBO</b><span>How high can the rocket go?</span></button>
+        <button class="card" data-go="vip"><b>👑 VIP</b><span>More play means bigger bets and boosts</span></button>
+      </div>
+    </section>
+
+    <!-- CHICKEN ROAD -->
+    <section class="page" data-page="chicken" hidden>
+      <h1>CHICKEN ROAD</h1>
+      <div class="panel">
+        <div class="mult" id="ch-mult">1.00x</div>
+        <div class="road" id="ch-road" data-state="idle">
+          <span class="chicken" id="ch-chicken">🐔</span>
+        </div>
+        <div class="bet-slot" data-bet="chicken"></div>
+        <button class="action" id="ch-btn">START ROUND</button>
+      </div>
+    </section>
+
+    <!-- PLINKO -->
+    <section class="page" data-page="plinko" hidden>
+      <h1>PLINKO</h1>
+      <div class="panel">
+        <label class="field">ROWS
+          <select id="pl-rows">
+            <option value="8">9 BUCKETS</option>
+            <option value="12">13 BUCKETS</option>
+          </select>
+        </label>
+        <div class="board" id="pl-board"></div>
+        <div class="buckets" id="pl-buckets"></div>
+        <div class="bet-slot" data-bet="plinko"></div>
+        <button class="action" id="pl-btn">DROP BALL</button>
+      </div>
+    </section>
+
+    <!-- MINES -->
+    <section class="page" data-page="mines" hidden>
+      <h1>MINES</h1>
+      <div class="panel">
+        <div class="mult" id="mn-mult">1.00x</div>
+        <div class="stats" id="mn-left"></div>
+        <label class="field">MINES
+          <select id="mn-count">
+            <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
+            <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+          </select>
+        </label>
+        <div class="grid" id="mn-grid"></div>
+        <div class="bet-slot" data-bet="mines"></div>
+        <button class="action" id="mn-btn">START MINES</button>
+      </div>
+    </section>
+
+    <!-- DICE -->
+    <section class="page" data-page="dice" hidden>
+      <h1>DICE</h1>
+      <div class="panel">
+        <div class="roll" id="dc-roll">--.--</div>
+        <label class="field">MODE
+          <select id="dc-mode">
+            <option value="under">UNDER</option>
+            <option value="over">OVER</option>
+          </select>
+        </label>
+        <label class="field">TARGET <span id="dc-target-val">50</span>
+          <input type="range" id="dc-target" min="2" max="98" value="50">
+        </label>
+        <div class="stats" id="dc-info"></div>
+        <div class="bet-slot" data-bet="dice"></div>
+        <button class="action" id="dc-btn">ROLL</button>
+      </div>
+    </section>
+
+    <!-- LIMBO -->
+    <section class="page" data-page="limbo" hidden>
+      <h1>LIMBO</h1>
+      <div class="panel">
+        <div class="lane"><div class="rocket" id="lb-rocket">🚀</div></div>
+        <div class="mult" id="lb-display">1.00x</div>
+        <label class="field">TARGET
+          <input type="number" id="lb-target" min="1.1" max="100" step="0.1" value="2">
+        </label>
+        <div class="bet-slot" data-bet="limbo"></div>
+        <button class="action" id="lb-btn">LAUNCH</button>
+      </div>
+    </section>
+
+    <!-- VIP -->
+    <section class="page" data-page="vip" hidden>
+      <h1>VIP</h1>
+      <div class="panel">
+        <div class="mult" id="vip-level">LEVEL 1</div>
+        <div class="bar big"><i id="vip-bar"></i></div>
+        <p class="stats" id="vip-next"></p>
+        <p class="perks">Each level raises your max bet by 250 and adds +5% to every win.</p>
+      </div>
+      <div class="panel stat-grid">
+        <div><span class="label">MAX BET</span><b id="vip-max">250</b></div>
+        <div><span class="label">WIN BOOST</span><b id="vip-boost">+0%</b></div>
+        <div><span class="label">TOTAL WAGERED</span><b id="vip-wagered">0</b></div>
+        <div><span class="label">WINS</span><b id="vip-wins">0</b></div>
+        <div><span class="label">ROUNDS</span><b id="vip-plays">0</b></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" data-page="settings" hidden>
+      <h1>SETTINGS</h1>
+      <div class="panel">
+        <label class="toggle"><input type="checkbox" id="hapticToggle"> Haptics</label>
+      </div>
+      <div class="panel">
+        <p class="stats">Reset your virtual wallet back to 1,000 credits.</p>
+        <button class="danger" id="resetBtn">RESET WALLET</button>
+      </div>
+    </section>
+
+    <footer class="fine">Virtual credits — for entertainment only. No real money.</footer>
+  </main>
+
+  <nav class="dock">
+    <a href="#lobby" data-go="lobby">LOBBY</a>
+    <a href="#chicken" data-go="chicken">CHICKEN</a>
+    <a href="#plinko" data-go="plinko">PLINKO</a>
+    <a href="#mines" data-go="mines">MINES</a>
+    <a href="#dice" data-go="dice">DICE</a>
+    <a href="#limbo" data-go="limbo">LIMBO</a>
+    <a href="#vip" data-go="vip">VIP</a>
+    <a href="#settings" data-go="settings">SETTINGS</a>
+  </nav>
+
+  <template id="betTpl">
+    <div class="bet-panel">
+      <label class="field">BET
+        <input type="number" class="bet-input" min="1" step="1" inputmode="numeric">
+      </label>
+      <div class="quick">
+        <button type="button" data-q="min">MIN</button>
+        <button type="button" data-q="half">½</button>
+        <button type="button" data-q="max">MAX</button>
+        <button type="button" data-q="all">ALL IN</button>
+      </div>
+    </div>
+  </template>
+
+  <canvas id="fx"></canvas>
+
+  <script src="js/wallet.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

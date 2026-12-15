@@ -4,11 +4,22 @@ extension Notification.Name {
     /// Object is the wallet as a JSON object string.
     static let walletChanged = Notification.Name("luckyStreak.walletChanged")
     static let walletReset = Notification.Name("luckyStreak.walletReset")
+    /// userInfo: ["id": String, "ok": Bool]
+    static let betAnswered = Notification.Name("luckyStreak.betAnswered")
 }
 
-/// Native mirror of the web wallet (UserDefaults) plus shared navigation and UI state.
+/// A bet waiting for the native "Are you sure?" popup.
+struct PendingBet: Identifiable {
+    let id: String
+    let game: String
+    let amount: Int
+}
+
+/// Native mirror of the web wallet and settings, plus shared navigation state.
 final class WalletStore: ObservableObject {
-    private static let key = "luckyStreak.wallet.v1"
+    private static let walletKey = "luckyStreak.wallet.v1"
+    private static let hideStatusKey = "luckyStreak.hideStatusBar"
+    private static let accentKey = "luckyStreak.accent"
     private let defaults = UserDefaults.standard
 
     @Published var tab: AppTab = .home
@@ -16,23 +27,29 @@ final class WalletStore: ObservableObject {
     @Published var gamePath: [AppPage] = []
     @Published var toastMessage: String?
     @Published var showResetConfirm = false
+    @Published var betQueue: [PendingBet] = []
+
+    @Published var hideStatusBar: Bool
+    @Published var accentHex: String
 
     /// Latest wallet JSON written by the web layer, or nil before the first round.
     private(set) var walletJSON: String?
 
     init() {
-        walletJSON = defaults.string(forKey: Self.key)
+        walletJSON = defaults.string(forKey: Self.walletKey)
+        hideStatusBar = defaults.bool(forKey: Self.hideStatusKey)
+        accentHex = defaults.string(forKey: Self.accentKey) ?? "#34D399"
     }
 
     func update(json: String) {
         walletJSON = json
-        defaults.set(json, forKey: Self.key)
+        defaults.set(json, forKey: Self.walletKey)
         NotificationCenter.default.post(name: .walletChanged, object: json)
     }
 
     func resetWallet() {
         walletJSON = nil
-        defaults.removeObject(forKey: Self.key)
+        defaults.removeObject(forKey: Self.walletKey)
         NotificationCenter.default.post(name: .walletReset, object: nil)
     }
 
@@ -45,6 +62,34 @@ final class WalletStore: ObservableObject {
             gamePath = []
             tab = page.tab
         }
+    }
+
+    func setSetting(key: String, value: Any) {
+        switch key {
+        case "hideStatusBar":
+            if let flag = value as? Bool {
+                hideStatusBar = flag
+                defaults.set(flag, forKey: Self.hideStatusKey)
+            }
+        case "accent":
+            if let hex = value as? String {
+                accentHex = hex
+                defaults.set(hex, forKey: Self.accentKey)
+            }
+        default:
+            break
+        }
+    }
+
+    func enqueueBet(_ bet: PendingBet) {
+        betQueue.append(bet)
+    }
+
+    /// Answers the front-most bet popup and tells the web layer which webview asked.
+    func answerBet(_ ok: Bool) {
+        guard !betQueue.isEmpty else { return }
+        let bet = betQueue.removeFirst()
+        NotificationCenter.default.post(name: .betAnswered, object: nil, userInfo: ["id": bet.id, "ok": ok])
     }
 
     func showToast(_ message: String) {

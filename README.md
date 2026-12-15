@@ -39,6 +39,8 @@ Use the bottom dock to move between tabs (Home, Games, VIP, Settings). Wallet st
 - Each tab is a `WKWebView` that loads `web/index.html#<page>`. One HTML file serves every page; the hash picks the page.
 - Plinko allows several balls in the air at once. Other games run one round at a time.
 - Settings › Animation speed: Normal, Fast, Turbo or Instant.
+- Settings also has: accent color picker, hide status bar (native), confirm bets (native "Are you sure?" popup), haptics, and reset.
+- The app is locked to full screen with no pinch-zoom.
 - Bundle ID: `com.Super.Streak`.
 - Requires iOS 26 and Xcode 26 (the workflow uses a `macos-26` runner).
 - The wallet is written to `localStorage` in the web layer and mirrored to `UserDefaults` in SwiftUI. Changes are pushed to every open tab so they stay in sync.

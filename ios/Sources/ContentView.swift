@@ -1,6 +1,6 @@
 import SwiftUI
 
-private let gold = Color(red: 1, green: 0.83, blue: 0.3)
+private let gold = Color(red: 0.91, green: 0.76, blue: 0.42)
 
 /// Native iOS tab bar (Liquid Glass on iOS 26). Each tab hosts a WKWebView
 /// showing one page of web/index.html.
@@ -36,19 +36,20 @@ struct ContentView: View {
                         .ignoresSafeArea(.container, edges: .bottom)
                 }
             }
+            .tint(Color(hex: store.accentHex))
 
             if let message = store.toastMessage {
                 Text(message)
-                    .font(.system(.subheadline, design: .monospaced).weight(.semibold))
-                    .foregroundColor(gold)
+                    .font(.system(.subheadline).weight(.medium))
+                    .foregroundColor(.primary)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
-                    .background(Capsule().fill(Color(white: 0.1)))
-                    .overlay(Capsule().stroke(gold, lineWidth: 1))
+                    .background(Capsule().fill(Color(white: 0.12)))
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .padding(.bottom, 100)
             }
         }
+        .statusBarHidden(store.hideStatusBar)
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: store.toastMessage)
         .alert("Reset wallet?", isPresented: $store.showResetConfirm) {
             Button("Cancel", role: .cancel) {}
@@ -56,5 +57,30 @@ struct ContentView: View {
         } message: {
             Text("Virtual credits go back to 1,000. This cannot be undone.")
         }
+        .alert("Confirm bet", isPresented: betAlertBinding, presenting: store.betQueue.first) { bet in
+            Button("Cancel", role: .cancel) { store.answerBet(false) }
+            Button("Bet") { store.answerBet(true) }
+        } message: { bet in
+            Text("Are you sure you want to bet \(bet.amount) virtual credits on \(bet.game)?")
+        }
+    }
+
+    /// Shown while a bet is waiting. Buttons answer; the setter is ignored so
+    /// dismissing never answers a different bet by accident.
+    private var betAlertBinding: Binding<Bool> {
+        Binding(get: { !store.betQueue.isEmpty }, set: { _ in })
+    }
+}
+
+extension Color {
+    /// Builds a color from "#RRGGBB".
+    init(hex: String) {
+        let clean = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        let value = UInt32(clean, radix: 16) ?? 0x34D399
+        self.init(
+            red: Double((value >> 16) & 0xFF) / 255,
+            green: Double((value >> 8) & 0xFF) / 255,
+            blue: Double(value & 0xFF) / 255
+        )
     }
 }

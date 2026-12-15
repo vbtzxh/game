@@ -32,6 +32,13 @@ struct GameWebView: UIViewRepresentable {
         web.backgroundColor = .black
         web.scrollView.backgroundColor = .black
         web.allowsBackForwardNavigationGestures = false
+
+        // No pinch-zoom anywhere in the app.
+        web.scrollView.minimumZoomScale = 1
+        web.scrollView.maximumZoomScale = 1
+        web.scrollView.bouncesZoom = false
+        web.scrollView.pinchGestureRecognizer?.isEnabled = false
+
         context.coordinator.attach(web)
 
         if let index = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web") {
@@ -71,6 +78,14 @@ struct GameWebView: UIViewRepresentable {
             ) { [weak self] _ in
                 self?.evaluate("Wallet.resetFromNative()")
             })
+            observers.append(NotificationCenter.default.addObserver(
+                forName: .betAnswered, object: nil, queue: .main
+            ) { [weak self] note in
+                guard let id = note.userInfo?["id"] as? String,
+                      let ok = note.userInfo?["ok"] as? Bool else { return }
+                // Only the webview that asked has a pending promise for this id.
+                self?.evaluate("window.__resolveBet && window.__resolveBet(\"\(id)\", \(ok))")
+            })
         }
 
         private func evaluate(_ js: String) {
@@ -99,6 +114,17 @@ struct GameWebView: UIViewRepresentable {
                 }
             case "confirmReset":
                 DispatchQueue.main.async { self.store.showResetConfirm = true }
+            case "confirmBet":
+                let bet = PendingBet(
+                    id: payload["id"] as? String ?? UUID().uuidString,
+                    game: payload["game"] as? String ?? "this game",
+                    amount: (payload["amount"] as? NSNumber)?.intValue ?? 0
+                )
+                DispatchQueue.main.async { self.store.enqueueBet(bet) }
+            case "setting":
+                if let key = payload["key"] as? String, let value = payload["value"] {
+                    DispatchQueue.main.async { self.store.setSetting(key: key, value: value) }
+                }
             default:
                 break
             }

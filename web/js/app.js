@@ -1,16 +1,26 @@
-/* Lucky Streak — UI wiring, bets, round flow, HUD, navigation. */
+/* Lucky Streak — UI wiring, bets, round flow, HUD, settings, navigation. */
 (function () {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
   const PAGES = ['home', 'games', 'chicken', 'plinko', 'mines', 'dice', 'limbo', 'vip', 'settings'];
   const GAMES = ['chicken', 'plinko', 'mines', 'dice', 'limbo'];
-  // Games that allow overlapping rounds (spam-friendly).
-  const CONCURRENT = { plinko: true };
-  const GAME_LABEL = { chicken: 'CHICKEN ROAD', plinko: 'PLINKO', mines: 'MINES', dice: 'DICE', limbo: 'LIMBO' };
+  const CONCURRENT = { plinko: true };   // rapid-fire games: overlapping rounds allowed
+  const NAME = { chicken: 'Chicken Road', plinko: 'Plinko', mines: 'Mines', dice: 'Dice', limbo: 'Limbo' };
+  const DEFAULT_ACCENT = '#34d399';
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const F = () => window.Prefs.factor();
+
+  const SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">';
+  const ICON = {
+    gem: SVG_OPEN + '<path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9 4l-2 5 5 11 5-11-2-5"/></svg>',
+    bomb: SVG_OPEN + '<circle cx="10" cy="14" r="6"/><path d="M13.5 10.5 16 8h3V5"/></svg>',
+  };
+
+  // ---------- storage (every access guarded) ----------
+  const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* in-memory only */ } };
 
   // ---------- presentation helpers ----------
   function countTo(el, to) {
@@ -18,7 +28,7 @@
     el.dataset.v = String(to);
     const t0 = performance.now();
     const step = (now) => {
-      const p = Math.min(1, (now - t0) / 450);
+      const p = Math.min(1, (now - t0) / 400);
       el.textContent = fmt(from + (to - from) * p);
       if (p < 1) requestAnimationFrame(step);
     };
@@ -30,7 +40,7 @@
     p.className = 'pop ' + kind;
     p.textContent = text;
     document.body.appendChild(p);
-    setTimeout(() => p.remove(), 1300);
+    setTimeout(() => p.remove(), 1200);
   }
 
   let toastTimer = null;
@@ -46,7 +56,7 @@
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 2000);
   }
 
   function confetti() {
@@ -54,10 +64,10 @@
     const ctx = c.getContext('2d');
     c.width = innerWidth;
     c.height = innerHeight;
-    const colors = ['#00ff9c', '#ffd34d', '#ff3b5c', '#ffffff'];
-    const ps = Array.from({ length: 140 }, () => ({
+    const colors = [getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), '#e8c26a', '#ff5468', '#ececf1'];
+    const ps = Array.from({ length: 120 }, () => ({
       x: innerWidth / 2, y: innerHeight / 3,
-      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4,
+      vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 12 - 4,
       c: colors[(Math.random() * colors.length) | 0],
     }));
     let frames = 0;
@@ -66,27 +76,31 @@
       ps.forEach((p) => {
         p.vy += 0.35; p.x += p.vx; p.y += p.vy;
         ctx.fillStyle = p.c;
-        ctx.fillRect(p.x, p.y, 6, 10);
+        ctx.fillRect(p.x, p.y, 6, 9);
       });
       frames++;
-      if (frames < 160) requestAnimationFrame(step);
+      if (frames < 150) requestAnimationFrame(step);
       else ctx.clearRect(0, 0, c.width, c.height);
     };
     requestAnimationFrame(step);
   }
 
-  const hapticsOn = () => {
-    try { return localStorage.getItem('ls.haptics') !== 'off'; } catch (e) { return true; }
-  };
+  const hapticsOn = () => lsGet('ls.haptics', 'on') !== 'off';
   const haptic = (style) => { if (hapticsOn()) Native.send('haptic', { style: style }); };
 
   function setHudBet(v) { $('hudBet').textContent = fmt(Math.max(0, Number(v) || 0)); }
+
+  // ---------- accent color ----------
+  function applyAccent(hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+    document.documentElement.style.setProperty('--accent', hex);
+  }
 
   // ---------- HUD / VIP ----------
   function renderVip() {
     const p = Wallet.progress();
     const s = Wallet.get();
-    $('vip-level').textContent = 'LEVEL ' + p.level;
+    $('vip-level').textContent = 'Level ' + p.level;
     $('vip-bar').style.width = (p.pct * 100).toFixed(1) + '%';
     $('vip-next').textContent = fmt(s.wagered) + ' wagered · next level at ' + fmt(p.next);
     $('vip-max').textContent = fmt(Wallet.maxBet());
@@ -125,17 +139,35 @@
     bets[g] = { input: input, value: () => Math.floor(Number(input.value)) };
   }
 
-  // Disables inputs and quick buttons for a game while its round runs.
   function lockControls(g, on) {
     document.querySelectorAll('[data-page="' + g + '"] input, [data-page="' + g + '"] select, [data-page="' + g + '"] button[data-q]')
       .forEach((el) => { el.disabled = on; });
+  }
+
+  // ---------- bet confirmation (native popup in the app, window.confirm in a browser) ----------
+  const pendingBets = {};
+  window.__resolveBet = (id, ok) => {
+    const resolve = pendingBets[id];
+    if (resolve) { delete pendingBets[id]; resolve(!!ok); }
+  };
+
+  function askBet(g, bet) {
+    if (lsGet('ls.confirmBets', 'off') !== 'on') return Promise.resolve(true);
+    if (Native.isNative) {
+      return new Promise((resolve) => {
+        const id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        pendingBets[id] = resolve;
+        Native.send('confirmBet', { id: id, game: NAME[g], amount: bet });
+      });
+    }
+    return Promise.resolve(window.confirm('Bet ' + fmt(bet) + ' virtual credits on ' + NAME[g] + '?'));
   }
 
   // ---------- per-game UI adapters ----------
   const UI = {
     chicken: {
       action: $('ch-btn'),
-      idle() { this.action.textContent = 'START ROUND'; this.action.disabled = false; },
+      idle() { this.action.textContent = 'Start round'; this.action.disabled = false; },
       setMult(m) { $('ch-mult').textContent = m.toFixed(2) + 'x'; },
       moveChicken(p) { $('ch-chicken').style.left = (clamp(p, 0, 0.92) * 88) + '%'; },
       setChickenState(s) { $('ch-road').dataset.state = s; },
@@ -143,8 +175,7 @@
 
     plinko: {
       action: $('pl-btn'),
-      _rows: 8,
-      idle() { this.action.textContent = 'DROP BALL'; this.action.disabled = false; },
+      idle() { this.action.textContent = 'Drop ball'; this.action.disabled = false; },
       rows() { return Number($('pl-rows').value); },
       buildPlinko(rows, table) {
         this._rows = rows;
@@ -169,26 +200,22 @@
           wrap.appendChild(b);
         });
       },
-      // Each drop gets its own ball, so several can fall at once.
-      dropBall(rows) {
-        const board = $('pl-board');
+      dropBall() {
         const ball = document.createElement('div');
         ball.className = 'ball';
         ball.style.left = '50%';
         ball.style.top = '0%';
-        board.appendChild(ball);
-        void ball.offsetWidth; // commit the start position before animating
+        $('pl-board').appendChild(ball);
+        void ball.offsetWidth;
         return ball;
       },
       moveBall(ball, r, x, rows) {
         ball.style.left = x + '%';
         ball.style.top = ((r + 0.5) / (rows + 1) * 100) + '%';
       },
-      removeBall(ball, delay) {
-        setTimeout(() => ball.remove(), delay * F());
-      },
+      removeBall(ball, delay) { setTimeout(() => ball.remove(), delay * F()); },
       highlight(k, rows) {
-        if (rows !== this._rows) return; // board was rebuilt for another row count
+        if (rows !== this._rows) return;
         const b = $('pl-buckets').children[k];
         if (!b) return;
         b.classList.add('hit');
@@ -198,7 +225,7 @@
 
     mines: {
       action: $('mn-btn'),
-      idle() { this.action.textContent = 'START MINES'; this.action.disabled = false; },
+      idle() { this.action.textContent = 'Start'; this.action.disabled = false; },
       mines() { return Number($('mn-count').value); },
       buildGrid() {
         const g = $('mn-grid');
@@ -212,16 +239,24 @@
       },
       tile(i) { return $('mn-grid').children[i]; },
       lockGrid() { [...$('mn-grid').children].forEach((t) => { t.onclick = null; }); },
-      markSafe(i) { this.tile(i).classList.add('safe'); },
-      markMine(i) { this.tile(i).classList.add('mine'); },
-      revealMines(set) { set.forEach((i) => this.tile(i).classList.add('mine')); },
+      markSafe(i) { const t = this.tile(i); t.innerHTML = ICON.gem; t.classList.add('safe'); },
+      markMine(i) { const t = this.tile(i); t.innerHTML = ICON.bomb; t.classList.add('mine'); },
+      revealMines(set) {
+        set.forEach((i) => {
+          const t = this.tile(i);
+          if (!t.classList.contains('safe') && !t.classList.contains('mine')) {
+            t.innerHTML = ICON.bomb;
+            t.classList.add('mine');
+          }
+        });
+      },
       setMult(m) { $('mn-mult').textContent = m.toFixed(2) + 'x'; },
-      setLeft(mines, safe) { $('mn-left').textContent = mines + ' MINES · ' + safe + ' SAFE TILES LEFT'; },
+      setLeft(mines, safe) { $('mn-left').textContent = mines + ' mines · ' + safe + ' safe tiles left'; },
     },
 
     dice: {
       action: $('dc-btn'),
-      idle() { this.action.textContent = 'ROLL'; this.action.disabled = false; },
+      idle() { this.action.textContent = 'Roll'; this.action.disabled = false; },
       target() { return Number($('dc-target').value); },
       isUnder() { return $('dc-mode').value === 'under'; },
       showRoll(v, win) {
@@ -233,12 +268,12 @@
 
     limbo: {
       action: $('lb-btn'),
-      idle() { this.action.textContent = 'LAUNCH'; this.action.disabled = false; },
+      idle() { this.action.textContent = 'Launch'; this.action.disabled = false; },
       target() { return clamp(Number($('lb-target').value) || 2, 1.1, 100); },
       setLimbo(v, win) {
         const el = $('lb-display');
         el.textContent = v.toFixed(2) + 'x';
-        el.style.color = win === undefined ? '' : win ? 'var(--green)' : 'var(--red)';
+        el.style.color = win === undefined ? '' : win ? 'var(--accent)' : 'var(--loss)';
         $('lb-rocket').style.bottom = clamp(4 + Math.log(v) * 22, 4, 85) + '%';
       },
     },
@@ -248,16 +283,16 @@
   const running = new Set();
 
   function showResult(g, res, mult) {
-    const quiet = !!CONCURRENT[g]; // rapid-fire games skip the popup spam
+    const quiet = !!CONCURRENT[g];
     if (res.win) {
-      if (!quiet || mult >= 5) popup(mult >= 5 ? 'CASHED OUT!' : 'WIN!', 'win');
+      if (!quiet || mult >= 5) popup(mult >= 5 ? 'Cashed out' : 'Win', 'win');
       if (mult >= 5) confetti();
       haptic('success');
     } else if (res.payout > 0) {
-      if (!quiet) popup('SOME BACK', 'gold');
+      if (!quiet) popup('Partial', 'gold');
       haptic('light');
     } else {
-      if (!quiet) popup('BUSTED', 'loss');
+      if (!quiet) popup('Busted', 'loss');
       haptic('error');
     }
   }
@@ -268,6 +303,11 @@
     const bet = bets[g].value();
     const err = Wallet.check(bet);
     if (err) { toast(err); haptic('error'); return; }
+
+    if (!(await askBet(g, bet))) return;
+    if (!concurrent && running.has(g)) return;
+    const err2 = Wallet.check(bet);
+    if (err2) { toast(err2); return; }
 
     const ui = UI[g];
     const levelBefore = Wallet.level();
@@ -292,7 +332,7 @@
       }
       ui.action.onclick = () => play(g);
     }
-    if (res && Wallet.level() > levelBefore) popup('LEVEL UP!', 'gold');
+    if (res && Wallet.level() > levelBefore) popup('Level up', 'gold');
   }
 
   function resetWallet() {
@@ -310,10 +350,10 @@
       const g = GAMES[(Math.random() * GAMES.length) | 0];
       const m = (1.5 + Math.random() * 40).toFixed(2);
       const w = fmt(10 * (1 + Math.random() * 900));
-      items.push('★ ' + n + ' ' + m + 'x ' + GAME_LABEL[g] + ' +' + w + ' ★');
+      items.push(n + ' · ' + NAME[g] + ' · ' + m + 'x · +' + w);
     }
-    const txt = items.join('   ·   ');
-    $('ticker').textContent = txt + '   ·   ' + txt;
+    const txt = items.join('      ');
+    $('ticker').textContent = txt + '      ' + txt;
   }
 
   // ---------- navigation ----------
@@ -322,7 +362,6 @@
     return PAGES.indexOf(h) >= 0 ? h : 'home';
   }
 
-  // Which bottom tab a page belongs to (game pages live under GAMES).
   function tabOf(p) { return GAMES.indexOf(p) >= 0 ? 'games' : p; }
 
   function showPage() {
@@ -333,7 +372,6 @@
   }
 
   function navigate(p) {
-    // Native shell: each tab is its own WebView, so ask the shell to change tab/push.
     if (Native.isNative) Native.send('navigate', { page: p });
     else location.hash = p;
   }
@@ -342,6 +380,15 @@
     const el = e.target.closest('[data-go]');
     if (el) { e.preventDefault(); navigate(el.dataset.go); }
   });
+
+  // ---------- anti-zoom ----------
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => {
+    document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
+  });
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 
   // ---------- init ----------
   function init() {
@@ -377,7 +424,7 @@
     $('dc-mode').addEventListener('change', previewDice);
     previewDice();
 
-    // Settings: animation speed
+    // Settings: speed
     const renderSpeed = () => {
       const cur = window.Prefs.speed();
       document.querySelectorAll('#speedSeg [data-speed]').forEach((b) => b.classList.toggle('on', b.dataset.speed === cur));
@@ -390,14 +437,34 @@
     });
     renderSpeed();
 
+    // Settings: accent color
+    const accent = lsGet('ls.accent', DEFAULT_ACCENT);
+    applyAccent(accent);
+    $('accentPicker').value = accent;
+    $('accentPicker').addEventListener('input', (e) => {
+      applyAccent(e.target.value);
+      lsSet('ls.accent', e.target.value);
+      Native.send('setting', { key: 'accent', value: e.target.value });
+    });
+
+    // Settings: switches (native shell mirrors them)
+    const bindSwitch = (id, key, storageKey, def) => {
+      const el = $(id);
+      el.checked = lsGet(storageKey, def) === 'on';
+      el.addEventListener('change', () => {
+        lsSet(storageKey, el.checked ? 'on' : 'off');
+        if (key) Native.send('setting', { key: key, value: el.checked });
+      });
+      if (key && Native.isNative) Native.send('setting', { key: key, value: el.checked });
+    };
+    bindSwitch('statusToggle', 'hideStatusBar', 'ls.hideStatusBar', 'off');
+    bindSwitch('confirmToggle', 'confirmBets', 'ls.confirmBets', 'off');
+    bindSwitch('hapticToggle', null, 'ls.haptics', 'on');
+
     // Wallet
     Wallet.on(refreshHud);
     refreshHud();
     $('resetBtn').onclick = resetWallet;
-    $('hapticToggle').checked = hapticsOn();
-    $('hapticToggle').addEventListener('change', (e) => {
-      try { localStorage.setItem('ls.haptics', e.target.checked ? 'on' : 'off'); } catch (err) { /* ignore */ }
-    });
 
     window.addEventListener('hashchange', showPage);
     showPage();

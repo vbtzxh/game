@@ -246,6 +246,35 @@
     setInterval(renderDaily, 30000);
   }
 
+  // ---------- simulated coin market (display only, never touches the wallet) ----------
+  function buildMarket() {
+    const BASE = 0.10, N = 60;
+    const step = (p) => clamp(p + (BASE - p) * 0.06 + (Math.random() - 0.5) * 0.0045, 0.08, 0.12);
+    const pts = [BASE];
+    while (pts.length < N) pts.push(step(pts[pts.length - 1]));
+    const open = pts[0];
+    const draw = () => {
+      const hi = Math.max(...pts), lo = Math.min(...pts), span = Math.max(hi - lo, 0.002);
+      const xy = pts.map((v, i) => (i / (N - 1) * 300).toFixed(1) + ' ' + (82 - (v - lo) / span * 74).toFixed(1));
+      const line = 'M' + xy.join(' L');
+      const last = pts[N - 1], up = last >= open;
+      $('mkLine').setAttribute('d', line);
+      $('mkArea').setAttribute('d', line + ' L300 90 L0 90Z');
+      $('market').classList.toggle('down', !up);
+      $('mkPrice').textContent = '€' + last.toFixed(3);
+      $('mkChg').textContent = (up ? '+' : '') + ((last / open - 1) * 100).toFixed(2) + '%';
+      $('mkHi').textContent = 'High ' + hi.toFixed(3);
+      $('mkLo').textContent = 'Low ' + lo.toFixed(3);
+    };
+    draw();
+    setInterval(() => {
+      if (document.hidden || currentPage() !== 'home') return;
+      pts.push(step(pts[pts.length - 1]));
+      pts.shift();
+      draw();
+    }, 1000);
+  }
+
   // ---------- bets ----------
   const bets = {};
 
@@ -612,6 +641,7 @@
     buildTiles();
     buildWins();
     buildPromos();
+    buildMarket();
     bindSeg($('catChips'), (b) => filterGames(b.dataset.cat));
 
     GAMES.forEach((g) => {

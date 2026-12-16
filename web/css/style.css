@@ -421,3 +421,16 @@ footer.fine { text-align: center; font-size: 12px; color: var(--muted); margin: 
 .face.tails { background: none; border: 0; }
 .ball { background: radial-gradient(circle at 35% 30%, #fff7c4, #e9970a); box-shadow: 0 3px 6px rgba(0, 0, 0, .5); }
 .peg { background: radial-gradient(circle at 35% 30%, #fff, #9fb2c2); }
+
+/* ---------- market ---------- */
+.market { margin-top: 18px; padding: 14px 14px 12px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); --mk: var(--accent); }
+.market.down { --mk: var(--loss); }
+.mk-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.mk-sym { display: block; font-size: 12px; color: var(--muted); }
+.mk-price { font: 700 28px var(--num); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.mk-chg { font: 650 13px var(--num); padding: 5px 10px; border-radius: 99px; color: var(--mk); background: color-mix(in srgb, var(--mk) 16%, transparent); font-variant-numeric: tabular-nums; }
+.mk-chart { width: 100%; height: 90px; display: block; margin-top: 8px; }
+.mk-line { fill: none; stroke: var(--mk); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.mk-area { fill: color-mix(in srgb, var(--mk) 14%, transparent); }
+.mk-foot { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.mk-note { margin: 6px 0 0; font-size: 11px; color: var(--muted); opacity: .8; }

@@ -29,6 +29,12 @@ final class WalletStore: ObservableObject {
     @Published var showResetConfirm = false
     @Published var betQueue: [PendingBet] = []
 
+    /// Mirrors of the web wallet, shown in the native toolbar.
+    @Published var balance: Int = 1000
+    @Published var wagered: Int = 0
+    @Published var bet: Int = 10
+    var level: Int { 1 + Int((Double(wagered) / 1000).squareRoot()) }
+
     @Published var hideStatusBar: Bool
     @Published var accentHex: String
 
@@ -39,16 +45,27 @@ final class WalletStore: ObservableObject {
         walletJSON = defaults.string(forKey: Self.walletKey)
         hideStatusBar = defaults.bool(forKey: Self.hideStatusKey)
         accentHex = defaults.string(forKey: Self.accentKey) ?? "#00E701"
+        if let json = walletJSON { apply(json: json) }
+    }
+
+    private func apply(json: String) {
+        guard let data = json.data(using: .utf8),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
+        balance = (obj["balance"] as? NSNumber)?.intValue ?? balance
+        wagered = (obj["wagered"] as? NSNumber)?.intValue ?? wagered
     }
 
     func update(json: String) {
         walletJSON = json
         defaults.set(json, forKey: Self.walletKey)
+        DispatchQueue.main.async { self.apply(json: json) }
         NotificationCenter.default.post(name: .walletChanged, object: json)
     }
 
     func resetWallet() {
         walletJSON = nil
+        balance = 1000
+        wagered = 0
         defaults.removeObject(forKey: Self.walletKey)
         NotificationCenter.default.post(name: .walletReset, object: nil)
     }

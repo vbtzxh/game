@@ -28,13 +28,13 @@ struct GameWebView: UIViewRepresentable {
         config.allowsInlineMediaPlayback = true
 
         let web = WKWebView(frame: .zero, configuration: config)
-        // Fill the whole screen: the page handles safe areas itself via env(safe-area-inset-*).
+        // The web view runs edge to edge under the native bars; UIKit adds the bar insets.
         let pageColor = UIColor(red: 11 / 255, green: 23 / 255, blue: 32 / 255, alpha: 1)   // #0B1720
         web.isOpaque = true
         web.backgroundColor = pageColor
         web.underPageBackgroundColor = pageColor
         web.scrollView.backgroundColor = pageColor
-        web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.scrollView.contentInsetAdjustmentBehavior = .automatic
         web.allowsBackForwardNavigationGestures = false
 
         // No pinch-zoom anywhere in the app.
@@ -107,6 +107,10 @@ struct GameWebView: UIViewRepresentable {
                 if let data = try? JSONSerialization.data(withJSONObject: payload),
                    let json = String(data: data, encoding: .utf8) {
                     store.update(json: json)
+                }
+            case "hud":
+                if let bet = (payload["bet"] as? NSNumber)?.intValue {
+                    DispatchQueue.main.async { self.store.bet = bet }
                 }
             case "haptic":
                 haptic(payload["style"] as? String ?? "light")

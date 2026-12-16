@@ -101,7 +101,11 @@
   const hapticsOn = () => lsGet('ls.haptics', 'on') !== 'off';
   const haptic = (style) => { if (hapticsOn()) Native.send('haptic', { style: style }); };
 
-  function setHudBet(v) { $('hudBet').textContent = fmt(Math.max(0, Number(v) || 0)); }
+  function setHudBet(v) {
+    const n = Math.max(0, Number(v) || 0);
+    $('hudBet').textContent = fmt(n);
+    Native.send('hud', { bet: n });
+  }
 
   function applyAccent(hex) {
     if (!/^#[0-9a-f]{6}$/i.test(hex)) return;

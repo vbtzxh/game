@@ -13,32 +13,24 @@ struct ContentView: View {
 
             TabView(selection: $store.tab) {
                 Tab("Home", systemImage: "house.fill", value: AppTab.home) {
-                    GameWebView(page: .home, store: store)
-                        .ignoresSafeArea()
+                    NavigationStack { PageScreen(page: .home, store: store) }
                 }
 
                 Tab("Games", systemImage: "gamecontroller.fill", value: AppTab.games) {
                     NavigationStack(path: $store.gamePath) {
-                        GameWebView(page: .games, store: store)
-                            .ignoresSafeArea()
-                            .toolbar(.hidden, for: .navigationBar)
+                        PageScreen(page: .games, store: store)
                             .navigationDestination(for: AppPage.self) { page in
-                                // The page draws its own back button, so no native bar (it left a band).
-                                GameWebView(page: page, store: store)
-                                    .ignoresSafeArea()
-                                    .toolbar(.hidden, for: .navigationBar)
+                                PageScreen(page: page, store: store)
                             }
                     }
                 }
 
                 Tab("VIP", systemImage: "crown.fill", value: AppTab.vip) {
-                    GameWebView(page: .vip, store: store)
-                        .ignoresSafeArea()
+                    NavigationStack { PageScreen(page: .vip, store: store) }
                 }
 
                 Tab("Settings", systemImage: "gearshape.fill", value: AppTab.settings) {
-                    GameWebView(page: .settings, store: store)
-                        .ignoresSafeArea()
+                    NavigationStack { PageScreen(page: .settings, store: store) }
                 }
             }
             .tint(Color(hex: store.accentHex))
@@ -54,6 +46,7 @@ struct ContentView: View {
                     .padding(.bottom, 100)
             }
         }
+        .preferredColorScheme(.dark)
         .statusBarHidden(store.hideStatusBar)
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: store.toastMessage)
         .alert("Reset wallet?", isPresented: $store.showResetConfirm) {
@@ -74,6 +67,54 @@ struct ContentView: View {
     /// dismissing never answers a different bet by accident.
     private var betAlertBinding: Binding<Bool> {
         Binding(get: { !store.betQueue.isEmpty }, set: { _ in })
+    }
+}
+
+/// One page: the web view under a real navigation bar. Balance and bet live in the native toolbar.
+struct PageScreen: View {
+    let page: AppPage
+    @ObservedObject var store: WalletStore
+
+    private var title: String {
+        switch page {
+        case .home: return "Lucky Streak"
+        case .chicken: return "Chicken Road"
+        case .coinflip: return "Coin Flip"
+        case .hilo: return "Hi-Lo"
+        default: return page.rawValue.prefix(1).uppercased() + page.rawValue.dropFirst()
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            Color(hex: "#0B1720").ignoresSafeArea()
+            GameWebView(page: page, store: store)
+                .ignoresSafeArea()
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                VStack(spacing: 0) {
+                    Text(title).font(.headline)
+                    Text("Bet \(store.bet) \u{00B7} VIP \(store.level)")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                HStack(spacing: 5) {
+                    Image(systemName: "circle.hexagongrid.circle.fill")
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.black.opacity(0.55), gold)
+                    Text(store.balance, format: .number)
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                        .animation(.snappy, value: store.balance)
+                }
+            }
+        }
     }
 }
 

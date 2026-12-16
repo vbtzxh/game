@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucky Streak — Nine games. One streak.</title>
+<meta name="description" content="Lucky Streak: nine fast casino-style games in one place, from Chicken Road and Plinko to Roulette and Hi-Lo.">
+<style>
+:root{--bg:#0b0f14;--panel:#121a22;--line:rgba(255,255,255,.09);--text:#eef3f6;--muted:#9aa8b4;--green:#00e701}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1000px 600px at 75% -10%,rgba(0,231,1,.10),transparent 60%),var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,92vw);margin:0 auto}
+header{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:rgba(11,15,20,.72);border-bottom:1px solid var(--line)}
+.head{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{font-weight:900;letter-spacing:-.04em;font-size:22px}
+.logo span{color:var(--green)}
+nav{display:flex;gap:22px;font-size:14px;color:var(--muted)}
+nav a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--green);color:#061007;font-weight:800;border-radius:12px;padding:12px 20px;font-size:14px}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.08)}
+.hero{padding:92px 0 76px;text-align:center}
+.eyebrow{text-transform:uppercase;letter-spacing:.22em;font-size:12px;color:var(--green);font-weight:800}
+h1{font-size:clamp(52px,10vw,104px);line-height:.95;letter-spacing:-.06em;margin:18px 0 10px;font-weight:900}
+h1 span{color:var(--green)}
+.lede{max-width:620px;margin:0 auto;color:var(--muted);font-size:18px}
+.actions{display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.stats{display:flex;gap:34px;justify-content:center;margin-top:56px;flex-wrap:wrap}
+.stats div{min-width:90px}
+.stats b{display:block;font-size:28px;letter-spacing:-.03em}
+.stats small{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.section{padding:64px 0;border-top:1px solid var(--line)}
+.section h2{font-size:32px;letter-spacing:-.03em;margin:0 0 8px}
+.intro{color:var(--muted);margin:0 0 28px;max-width:700px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:18px;padding:20px}
+.card .tag{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--green);font-weight:800}
+.card h3{margin:10px 0 6px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.team{background:rgba(255,255,255,.02)}
+.team .note{border-left:3px solid var(--green);padding-left:18px;color:var(--muted);max-width:760px}
+.ideas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;counter-reset:idea}
+.ideas li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 18px 52px;position:relative}
+.ideas li:before{counter-increment:idea;content:"0" counter(idea);position:absolute;left:16px;top:18px;color:var(--green);font-weight:900;font-size:13px}
+.ideas b{display:block;font-size:15px;margin-bottom:4px}
+.ideas span{color:var(--muted);font-size:13px}
+footer{padding:34px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:640px){nav{display:none}.hero{padding:64px 0 54px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <a class="logo" href="#top">Lucky <span>Streak</span></a>
+    <nav>
+      <a href="#games">Games</a>
+      <a href="#why">Why play</a>
+      <a href="#team">The devs</a>
+      <a href="#ideas">What's next</a>
+    </nav>
+    <a class="btn" href="../web/index.html">Play now</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero" id="top">
+    <p class="eyebrow">Nine games &middot; one place</p>
+    <h1>Lucky <span>Streak</span></h1>
+    <p class="lede">A tight little arcade of table games and originals. Quick rounds, clean controls, and a wallet that keeps up with you.</p>
+    <div class="actions">
+      <a class="btn" href="../web/index.html">Open the games</a>
+      <a class="btn ghost" href="#games">See the lineup</a>
+    </div>
+    <div class="stats">
+      <div><b>9</b><small>Games</small></div>
+      <div><b>4</b><small>VIP tiers</small></div>
+      <div><b>1s</b><small>Coin ticker</small></div>
+      <div><b>0</b><small>Installs to try</small></div>
+    </div>
+  </section>
+
+  <section class="section" id="games">
+    <div class="wrap">
+      <h2>The lineup</h2>
+      <p class="intro">Originals and casino tables, all in one app. Every game shares the same wallet, so a good streak carries straight into the next one.</p>
+      <div class="grid">
+        <div class="card"><span class="tag">Original</span><h3>Chicken Road</h3><p>Cash out before the crash. Multipliers run from 1.1x to 10x.</p></div>
+        <div class="card"><span class="tag">Original</span><h3>Plinko</h3><p>Drop through 9 or 13 buckets, up to 10x. Several balls can be in flight at once.</p></div>
+        <div class="card"><span class="tag">Original</span><h3>Mines</h3><p>A 5&times;5 grid with 1&ndash;10 mines. Every safe tile lifts the multiplier.</p></div>
+        <div class="card"><span class="tag">Original</span><h3>Dice</h3><p>Pick under or over a target from 2 to 98 and let the roll decide.</p></div>
+        <div class="card"><span class="tag">Original</span><h3>Limbo</h3><p>Set a target up to 100x and watch the crash climb toward it.</p></div>
+        <div class="card"><span class="tag">Table</span><h3>Coin Flip</h3><p>Heads or tails. A clean 1.98x on a correct call.</p></div>
+        <div class="card"><span class="tag">Table</span><h3>Roulette</h3><p>Single-zero wheel. Red, black, odd, even and dozens pay 2x; zero pays 36x.</p></div>
+        <div class="card"><span class="tag">Table</span><h3>Slots</h3><p>Three reels, ten ways to win. Three sevens pays 100x.</p></div>
+        <div class="card"><span class="tag">Table</span><h3>Hi-Lo</h3><p>Higher or lower than the card on the table. Cash out whenever you like.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="why">
+    <div class="wrap">
+      <h2>Why players stick around</h2>
+      <p class="intro">Small details, done properly.</p>
+      <div class="grid">
+        <div class="card"><span class="tag">Pace</span><h3>Rounds that move</h3><p>Get in, play, cash out, go again. No waiting on a dealer or a lobby timer.</p></div>
+        <div class="card"><span class="tag">Progress</span><h3>VIP levels</h3><p>Wagering moves you up. Higher levels raise the table limit and add a win boost.</p></div>
+        <div class="card"><span class="tag">Daily</span><h3>A little boost</h3><p>A daily credit reward keeps a bad run from ending the session.</p></div>
+        <div class="card"><span class="tag">Everywhere</span><h3>Web core, native shell</h3><p>The same game in a browser or in the iOS app, with the wallet kept in sync.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section team" id="team">
+    <div class="wrap">
+      <h2>Built by the devs</h2>
+      <p class="intro">Lucky Streak is designed, built and maintained by the Lucky Streak dev team &mdash; a small crew who like sharp interfaces and games that respect your time.</p>
+      <p class="note">We built the web games first, then wrapped them in a native shell so the same wallet, settings and rounds follow you between the browser and the app. Everything here is maintained in one place: the game logic, the icons, the wallet, and the build that ships the unsigned IPA.</p>
+    </div>
+  </section>
+
+  <section class="section" id="ideas">
+    <div class="wrap">
+      <h2>Ideas on the table</h2>
+      <p class="intro">Concepts the team is kicking around for future builds. These are ideas, not features of the game today.</p>
+      <ul class="ideas">
+        <li><b>Weekly streak challenges</b><span>A rotating board of small goals with a fresh set every Monday.</span></li>
+        <li><b>Tournaments</b><span>Time-boxed events with a shared leaderboard and a single buy-in.</span></li>
+        <li><b>More tables</b><span>Blackjack, Baccarat, Sic Bo and Video Poker alongside the current nine.</span></li>
+        <li><b>Verifiable rounds</b><span>Publish a seed per round so players can check how a result was produced.</span></li>
+        <li><b>Seasonal skins</b><span>Theme packs for the tables, reels and icon set.</span></li>
+        <li><b>Cloud wallet sync</b><span>Carry the same balance and VIP progress across devices.</span></li>
+        <li><b>Achievements</b><span>Badges for milestones like a ten-tile Mines clear or a 50x Limbo hit.</span></li>
+        <li><b>Social rooms</b><span>Shared crash feeds and a chat line while a round is live.</span></li>
+        <li><b>Market events</b><span>Game-linked swings on the coin ticker with small rewards for predictions.</span></li>
+        <li><b>Ghost replays</b><span>Save and rewatch your best rounds with the multiplier curve overlaid.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <span>Lucky Streak &mdash; a project by the dev team.</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+</body>
+</html>

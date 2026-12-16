@@ -34,6 +34,8 @@ cd web && python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
+Home has a promo carousel and a once-a-day reward of 500 virtual credits (it never counts towards VIP progress). Games can be filtered into Originals and Casino.
+
 Use the bottom dock to move between tabs (Home, Games, VIP, Settings). Wallet state is kept in `localStorage`. If storage is disabled, the game falls back to in-memory state for the session.
 
 ## Native shell (SwiftUI)

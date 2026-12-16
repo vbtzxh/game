@@ -10,41 +10,46 @@
 </head>
 <body>
   <header class="top">
-    <div class="balance">
-      <span class="ico" data-icon="wallet"></span>
-      <span id="balance" class="bal-num">0</span>
-      <span class="bal-unit">credits</span>
+    <div class="who">
+      <svg class="ring" viewBox="0 0 40 40" aria-hidden="true">
+        <circle class="ring-bg" cx="20" cy="20" r="16"/>
+        <circle class="ring-fg" id="levelBar" cx="20" cy="20" r="16" transform="rotate(-90 20 20)"/>
+      </svg>
+      <span class="lvl" id="level">1</span>
     </div>
-    <div class="top-right">
-      <span class="chip">Bet <b id="hudBet">10</b></span>
-      <span class="chip">VIP <b id="level">1</b></span>
+    <div class="bal">
+      <span class="bal-label">Balance</span>
+      <span class="bal-row"><span class="bcoin" data-icon="coin"></span><span id="balance" class="bal-num">0</span></span>
     </div>
-    <div class="levelbar"><i id="levelBar"></i></div>
+    <div class="betchip"><span>Bet</span><b id="hudBet">10</b></div>
   </header>
 
   <main>
     <!-- HOME -->
     <section class="page" data-page="home" hidden>
-      <div class="hero" data-go="plinko" role="button">
-        <div class="hero-text">
-          <span class="hero-tag">Featured</span>
-          <h2>Plinko</h2>
-          <p>Drop as many balls as you like.<br>Edge slots pay 10x.</p>
-          <span class="hero-btn">Play now</span>
-        </div>
-        <span class="art art-plinko hero-art" data-art="plinko"></span>
+      <div class="promo-wrap">
+        <div class="promos" id="promos"></div>
+        <div class="dots" id="promoDots"></div>
       </div>
 
-      <h3 class="sec">Popular</h3>
-      <div class="hscroll" id="popularRow"></div>
+      <div class="sec-head"><h3>Originals</h3><a data-go="games">See all</a></div>
+      <div class="hscroll" id="originalsRow"></div>
 
-      <h3 class="sec">Recent wins</h3>
+      <div class="sec-head"><h3>Casino</h3><a data-go="games">See all</a></div>
+      <div class="hscroll" id="casinoRow"></div>
+
+      <div class="sec-head"><h3>Recent wins</h3></div>
       <div class="wins" id="winsList"></div>
     </section>
 
     <!-- GAMES -->
     <section class="page" data-page="games" hidden>
       <h1>Games</h1>
+      <div class="chips" id="catChips">
+        <button type="button" data-cat="all" class="on">All</button>
+        <button type="button" data-cat="originals">Originals</button>
+        <button type="button" data-cat="casino">Casino</button>
+      </div>
       <div class="tiles" id="gameGrid"></div>
     </section>
 

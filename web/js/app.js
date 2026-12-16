@@ -5,16 +5,18 @@
   const $ = (id) => document.getElementById(id);
 
   const GAME_LIST = [
-    { id: 'plinko', name: 'Plinko', tag: 'Drop balls' },
-    { id: 'chicken', name: 'Chicken Road', tag: 'Crash' },
-    { id: 'mines', name: 'Mines', tag: 'Cash out' },
-    { id: 'slots', name: 'Slots', tag: '3 reels' },
-    { id: 'roulette', name: 'Roulette', tag: 'Single zero' },
-    { id: 'dice', name: 'Dice', tag: 'Over / under' },
-    { id: 'limbo', name: 'Limbo', tag: 'Pick a target' },
-    { id: 'coinflip', name: 'Coin Flip', tag: '50 / 50' },
-    { id: 'hilo', name: 'Hi-Lo', tag: 'Cards' },
+    { id: 'plinko', name: 'Plinko', tag: 'Drop balls', cat: 'originals' },
+    { id: 'chicken', name: 'Chicken Road', tag: 'Cross and cash out', cat: 'originals' },
+    { id: 'mines', name: 'Mines', tag: 'Find the gems', cat: 'originals' },
+    { id: 'dice', name: 'Dice', tag: 'Over or under', cat: 'originals' },
+    { id: 'limbo', name: 'Limbo', tag: 'Pick a target', cat: 'originals' },
+    { id: 'slots', name: 'Slots', tag: 'Three reels', cat: 'casino' },
+    { id: 'roulette', name: 'Roulette', tag: 'Single zero', cat: 'casino' },
+    { id: 'coinflip', name: 'Coin Flip', tag: 'Heads or tails', cat: 'casino' },
+    { id: 'hilo', name: 'Hi-Lo', tag: 'Higher or lower', cat: 'casino' },
   ];
+  const DAILY_AMOUNT = 500;
+  const DAY_MS = 24 * 3600 * 1000;
   const GAMES = GAME_LIST.map((g) => g.id);
   const NAME = {};
   GAME_LIST.forEach((g) => { NAME[g.id] = g.name; });
@@ -134,36 +136,110 @@
   function refreshHud() {
     countTo($('balance'), Wallet.balance());
     $('level').textContent = Wallet.level();
-    $('levelBar').style.width = (Wallet.progress().pct * 100).toFixed(1) + '%';
+    $('levelBar').style.strokeDashoffset = (100.53 * (1 - Wallet.progress().pct)).toFixed(2);
     renderVip();
   }
 
   // ---------- game tiles + recent wins ----------
   function tileHtml(g) {
-    return '<button class="tile-card" data-go="' + g.id + '">' +
+    return '<button class="tile-card" data-go="' + g.id + '" data-cat="' + g.cat + '">' +
       '<span class="art art-' + g.id + '" data-art="' + g.id + '"></span>' +
-      '<b>' + g.name + '</b><small>' + g.tag + '</small></button>';
+      '<span class="tc-label"><b>' + g.name + '</b><small>' + g.tag + '</small></span></button>';
   }
 
   function buildTiles() {
     $('gameGrid').innerHTML = GAME_LIST.map(tileHtml).join('');
-    $('popularRow').innerHTML = GAME_LIST.slice(0, 6).map(tileHtml).join('');
-    // Icons.js runs on load; fill the tiles that were just created.
-    document.querySelectorAll('.tile-card [data-art]').forEach((el) => { el.innerHTML = Icons.art[el.dataset.art] || ''; });
+    ['originals', 'casino'].forEach((c) => {
+      $(c + 'Row').innerHTML = GAME_LIST.filter((g) => g.cat === c).map(tileHtml).join('');
+    });
+    Icons.inject(document);
+  }
+
+  function filterGames(cat) {
+    document.querySelectorAll('#gameGrid .tile-card').forEach((t) => { t.hidden = cat !== 'all' && t.dataset.cat !== cat; });
   }
 
   // Fictional wins for the Home page (not real players, not real money).
   function buildWins() {
     const names = ['Mara', 'Viktor', 'Lena', 'Jonas', 'Kai', 'Sofia', 'Dmitri', 'Nia', 'Theo', 'Yuki'];
     const rows = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 5; i++) {
       const n = names[(Math.random() * names.length) | 0];
       const g = GAME_LIST[(Math.random() * GAME_LIST.length) | 0];
       const m = (1.5 + Math.random() * 30).toFixed(2);
       const w = fmt(10 * (1 + Math.random() * 600));
-      rows.push('<div class="win-row"><span>' + n + '</span><small>' + g.name + ' · ' + m + 'x</small><span class="amt">+' + w + '</span></div>');
+      rows.push('<div class="win-row"><span class="wa art-' + g.id + '" data-art="' + g.id + '"></span>' +
+        '<div class="wt"><b>' + n + '</b><small>' + g.name + ' &middot; ' + m + 'x</small></div>' +
+        '<span class="amt">+' + w + '</span></div>');
     }
     $('winsList').innerHTML = rows.join('');
+    Icons.inject($('winsList'));
+  }
+
+  // ---------- promo carousel + daily reward ----------
+  const PROMOS = [
+    { cls: 'pr-daily', art: 'coinflip', tag: 'Daily reward', title: 'Free credits', daily: true },
+    { cls: 'pr-plinko', art: 'plinko', tag: 'Featured', title: 'Plinko', text: 'Drop as many balls as you like. Edge slots pay up to 10x.', cta: 'Play now', go: 'plinko' },
+    { cls: 'pr-roulette', art: 'roulette', tag: 'Table', title: 'Roulette', text: 'Single zero wheel with seven ways to bet.', cta: 'Take a seat', go: 'roulette' },
+    { cls: 'pr-slots', art: 'slots', tag: 'Reels', title: 'Slots', text: 'Line up three sevens for 100x.', cta: 'Spin', go: 'slots' },
+  ];
+
+  function dailyLeft() {
+    const last = Number(lsGet('ls.daily', '0')) || 0;
+    return Math.max(0, last + DAY_MS - Date.now());
+  }
+
+  function dailyLabel() {
+    const left = dailyLeft();
+    if (left <= 0) return 'Claim ' + DAILY_AMOUNT;
+    const t = Math.ceil(left / 60000), h = Math.floor(t / 60), m = t % 60;
+    return 'Next in ' + (h > 0 ? h + 'h ' : '') + m + 'm';
+  }
+
+  function renderDaily() {
+    const btn = document.querySelector('[data-act="daily"]');
+    if (!btn) return;
+    btn.textContent = dailyLabel();
+    btn.classList.toggle('off', dailyLeft() > 0);
+    const p = document.querySelector('.pr-daily .pt p');
+    if (p) p.textContent = dailyLeft() > 0 ? 'Come back tomorrow for more.' : 'Your ' + DAILY_AMOUNT + ' credits are ready. Free, once a day.';
+  }
+
+  function claimDaily() {
+    if (dailyLeft() > 0) { toast('Already claimed today'); return; }
+    lsSet('ls.daily', String(Date.now()));
+    Wallet.grant(DAILY_AMOUNT);
+    popup('+' + DAILY_AMOUNT, 'gold');
+    haptic('success');
+    renderDaily();
+  }
+
+  function buildPromos() {
+    $('promos').innerHTML = PROMOS.map((p) =>
+      '<div class="promo ' + p.cls + '"' + (p.go ? ' data-go="' + p.go + '" role="button"' : '') + '>' +
+      '<div class="pt"><span class="pk">' + p.tag + '</span><h2>' + p.title + '</h2><p>' + (p.text || '') + '</p>' +
+      (p.daily ? '<button type="button" class="pbtn" data-act="daily"></button>' : '<span class="pbtn">' + p.cta + '</span>') +
+      '</div><span class="pa" data-art="' + p.art + '"></span></div>').join('');
+    $('promoDots').innerHTML = PROMOS.map(() => '<i></i>').join('');
+    Icons.inject($('promos'));
+    renderDaily();
+
+    const box = $('promos');
+    const dots = $('promoDots').children;
+    let idx = 0, held = false;
+    const mark = () => {
+      idx = clamp(Math.round(box.scrollLeft / Math.max(1, box.clientWidth)), 0, PROMOS.length - 1);
+      [...dots].forEach((d, i) => d.classList.toggle('on', i === idx));
+    };
+    box.addEventListener('scroll', mark, { passive: true });
+    ['touchstart', 'pointerdown'].forEach((t) => box.addEventListener(t, () => { held = true; }, { passive: true }));
+    ['touchend', 'pointerup', 'pointercancel'].forEach((t) => box.addEventListener(t, () => { held = false; }, { passive: true }));
+    mark();
+    setInterval(() => {
+      if (held || currentPage() !== 'home' || document.hidden || !box.clientWidth) return;
+      box.scrollTo({ left: ((idx + 1) % PROMOS.length) * box.clientWidth, behavior: 'smooth' });
+    }, 5500);
+    setInterval(renderDaily, 30000);
   }
 
   // ---------- bets ----------
@@ -511,6 +587,8 @@
   }
 
   document.addEventListener('click', (e) => {
+    const act = e.target.closest('[data-act="daily"]');
+    if (act) { e.preventDefault(); e.stopPropagation(); claimDaily(); return; }
     const el = e.target.closest('[data-go]');
     if (el) { e.preventDefault(); navigate(el.dataset.go); }
   });
@@ -529,6 +607,8 @@
     document.documentElement.classList.toggle('native', Native.isNative);
     buildTiles();
     buildWins();
+    buildPromos();
+    bindSeg($('catChips'), (b) => filterGames(b.dataset.cat));
 
     GAMES.forEach((g) => {
       mountBet(g);

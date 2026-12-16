@@ -118,6 +118,14 @@
     return { payout: 0, net: -bet, win: false };
   }
 
+  // Free credits (daily reward). Does not count as wagered, so it never affects VIP progress.
+  function grant(amount) {
+    const n = Math.floor(Number(amount));
+    if (!(n > 0)) return;
+    state.balance += n;
+    persist();
+  }
+
   function resetNow() {
     state = fresh();
     persist();
@@ -145,6 +153,7 @@
     place: place,
     refund: refund,
     settle: settle,
+    grant: grant,
     resetNow: resetNow,
     resetFromNative: resetNow,
     externalUpdate: externalUpdate,

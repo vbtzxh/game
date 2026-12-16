@@ -1,10 +1,11 @@
-/* Lucky Streak — hand-drawn SVG icon set. No emoji, no external assets.
-   - Icons.art[name]   64x64 game tile illustrations (flat colour, drawn on a gradient tile)
-   - Icons.ui[name]    24x24 stroke icons for navigation
+/* Lucky Streak — hand-drawn SVG illustration set. No emoji, no external assets.
+   - Icons.art[name]   64x64 game illustrations (shaded, with gradients)
+   - Icons.ui[name]    24x24 navigation / UI icons
    - Icons.tile[name]  24x24 filled icons used inside the Mines grid
    - Icons.suit[name]  24x24 card suits
    - Icons.sym[name]   40x40 slot machine symbols
-   Elements with data-art / data-icon are filled in on load. */
+   Elements with data-art / data-icon are filled in by Icons.inject(). Gradient ids are
+   made unique per instance so the same illustration can appear many times on a page. */
 (function () {
   'use strict';
 
@@ -13,83 +14,137 @@
   const T = (inner) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + inner + '</svg>';
   const S = (inner) => '<svg viewBox="0 0 40 40" aria-hidden="true">' + inner + '</svg>';
 
-  // Roulette-style wheel used as tile art (12 wedges).
+  // Gradient helpers. "{u}" is replaced with a per-instance suffix.
+  const lg = (id, c1, c2, x1, y1, x2, y2) =>
+    '<linearGradient id="' + id + '{u}" x1="' + (x1 || 0) + '" y1="' + (y1 || 0) + '" x2="' + (x2 === undefined ? 0 : x2) + '" y2="' + (y2 === undefined ? 1 : y2) + '">' +
+    '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient>';
+  const rg = (id, c1, c2, cx, cy, r) =>
+    '<radialGradient id="' + id + '{u}" cx="' + (cx || 0.35) + '" cy="' + (cy || 0.3) + '" r="' + (r || 0.8) + '">' +
+    '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></radialGradient>';
+  const f = (id) => 'url(#' + id + '{u})';
+  const shadow = (cx, cy, rx, ry) => '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="#000" opacity=".28"/>';
+
+  // Roulette wheel illustration (12 segments, wooden rim, gold ring, ball on the track).
   function wheelArt() {
-    const cx = 32, cy = 32, r = 25, n = 12;
-    let wedges = '';
+    const cx = 32, cy = 31, R = 23, r = 15.5, n = 12;
+    const pt = (rad, a) => (cx + rad * Math.cos(a)).toFixed(2) + ' ' + (cy + rad * Math.sin(a)).toFixed(2);
+    let segs = '';
     for (let i = 0; i < n; i++) {
       const a0 = (i / n) * 2 * Math.PI - Math.PI / 2;
       const a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
-      const p = (a) => (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
-      const color = i === 0 ? '#00b341' : i % 2 ? '#1a1f26' : '#e5384b';
-      wedges += '<path d="M' + cx + ' ' + cy + ' L' + p(a0) + ' A' + r + ' ' + r + ' 0 0 1 ' + p(a1) + ' Z" fill="' + color + '"/>';
+      const color = i === 0 ? '#0fa84a' : i % 2 ? '#1a232c' : '#e5384b';
+      segs += '<path d="M' + pt(r, a0) + ' L' + pt(R, a0) + ' A' + R + ' ' + R + ' 0 0 1 ' + pt(R, a1) + ' L' + pt(r, a1) + ' A' + r + ' ' + r + ' 0 0 0 ' + pt(r, a0) + 'Z" fill="' + color + '" stroke="#0b1720" stroke-width=".5"/>';
     }
     return A(
-      wedges +
-      '<circle cx="32" cy="32" r="25" fill="none" stroke="#c9a24a" stroke-width="3.5"/>' +
-      '<circle cx="32" cy="32" r="11" fill="#2a343d" stroke="#c9a24a" stroke-width="2"/>' +
-      '<circle cx="32" cy="32" r="4" fill="#ffc83d"/>' +
-      '<circle cx="32" cy="9" r="3" fill="#fff"/>'
+      '<defs>' + lg('wr', '#8a5a2b', '#4a2d12') + rg('wc', '#fff0b0', '#c98a10', 0.35, 0.3, 0.8) + '</defs>' +
+      shadow(32, 60.5, 22, 2.6) +
+      '<circle cx="32" cy="31" r="28" fill="' + f('wr') + '"/>' +
+      '<circle cx="32" cy="31" r="25.2" fill="none" stroke="#e8c15a" stroke-width="1.6"/>' +
+      segs +
+      '<circle cx="32" cy="31" r="14.5" fill="#1b2a35"/>' +
+      '<circle cx="32" cy="31" r="9.5" fill="' + f('wc') + '" stroke="#a8730d" stroke-width=".8"/>' +
+      '<circle cx="32" cy="31" r="3.2" fill="#fff4c2"/>' +
+      '<circle cx="32" cy="9.3" r="2.5" fill="#fff"/><circle cx="31.2" cy="8.5" r=".9" fill="#fff" opacity=".9"/>' +
+      '<path d="M13 15a24 24 0 0 1 12-9" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round" fill="none"/>'
     );
   }
 
   const art = {
     chicken: A(
-      '<path d="M12 34C6 30 6 24 8 20c5 2 8 7 9 13z" fill="#e3e6ee"/>' +
-      '<ellipse cx="30" cy="38" rx="17" ry="14" fill="#fff"/>' +
-      '<path d="M22 36c4-6 14-6 18 2-4 6-14 6-18-2z" fill="#dfe3ea"/>' +
-      '<circle cx="45" cy="23" r="9" fill="#fff"/>' +
-      '<circle cx="41" cy="13" r="3.2" fill="#ff4d5e"/><circle cx="46" cy="11" r="3.6" fill="#ff4d5e"/><circle cx="51" cy="14" r="3" fill="#ff4d5e"/>' +
-      '<polygon points="53,22 61,25 53,28" fill="#ffb23d"/>' +
-      '<ellipse cx="52" cy="31" rx="2.5" ry="3.5" fill="#ff4d5e"/>' +
-      '<circle cx="47" cy="21" r="1.8" fill="#1a2c38"/>' +
-      '<path d="M26 51v8M34 51v8M23 59h6M31 59h6" stroke="#ffb23d" stroke-width="3" stroke-linecap="round"/>'
+      '<defs>' + lg('cb', '#ffffff', '#dde3ec') + lg('cc', '#ff7480', '#d92b42') + '</defs>' +
+      shadow(32, 60.5, 19, 2.6) +
+      '<path d="M13 33c-6-3-8-10-6-15 6 1 11 6 12 13z" fill="#d3dae6"/><path d="M15 36c-7-1-11-7-10-12 6 0 11 4 13 9z" fill="#e4e9f1"/>' +
+      '<path d="M27 50v9M35 50v9M23.5 59.5h7M31.5 59.5h7" stroke="#f2a02a" stroke-width="3" stroke-linecap="round"/>' +
+      '<ellipse cx="30" cy="38" rx="18" ry="14.5" fill="' + f('cb') + '"/>' +
+      '<path d="M20 36c5-7 17-7 21 2-4 7-16 7-21-2z" fill="#cdd5e2"/>' +
+      '<path d="M23 37c4-4 11-4 14 1" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".85"/>' +
+      '<circle cx="45" cy="22.5" r="9.5" fill="' + f('cb') + '"/>' +
+      '<circle cx="40.5" cy="12.5" r="3.3" fill="' + f('cc') + '"/><circle cx="45.8" cy="10.6" r="3.7" fill="' + f('cc') + '"/><circle cx="51" cy="13.4" r="3.1" fill="' + f('cc') + '"/>' +
+      '<path d="M53 20.4l9 3.8-9 3.6z" fill="#f5a623"/><path d="M53 24.3l8.2-.1-8.2 3.6z" fill="#d98512"/>' +
+      '<ellipse cx="52" cy="31.5" rx="2.6" ry="3.6" fill="' + f('cc') + '"/>' +
+      '<circle cx="43" cy="25.2" r="2.3" fill="#ffb3bb" opacity=".65"/>' +
+      '<circle cx="47.5" cy="20.4" r="2" fill="#1a2c38"/><circle cx="48.1" cy="19.7" r=".7" fill="#fff"/>'
     ),
+
     plinko: A(
-      '<g fill="#fff"><circle cx="32" cy="10" r="2.3"/><circle cx="23" cy="19" r="2.3"/><circle cx="41" cy="19" r="2.3"/>' +
-      '<circle cx="14" cy="28" r="2.3"/><circle cx="32" cy="28" r="2.3"/><circle cx="50" cy="28" r="2.3"/>' +
-      '<circle cx="23" cy="37" r="2.3"/><circle cx="41" cy="37" r="2.3"/></g>' +
-      '<circle cx="32" cy="20" r="5.5" fill="#ffc83d"/><circle cx="30.2" cy="18.2" r="1.7" fill="#fff" opacity=".7"/>' +
-      '<rect x="3.5" y="48" width="9" height="9" rx="2.5" fill="#ff4d5e"/><rect x="15.5" y="48" width="9" height="9" rx="2.5" fill="#ffc83d"/>' +
-      '<rect x="27.5" y="48" width="9" height="9" rx="2.5" fill="#00e701"/><rect x="39.5" y="48" width="9" height="9" rx="2.5" fill="#ffc83d"/>' +
-      '<rect x="51.5" y="48" width="9" height="9" rx="2.5" fill="#ff4d5e"/>'
+      '<defs>' + rg('pb', '#fff4b8', '#eda20c', 0.35, 0.3, 0.8) + '</defs>' +
+      '<path d="M32 3C30 8 35 11 31.5 14" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-dasharray="1.5 3.2" stroke-linecap="round" fill="none"/>' +
+      '<g fill="#dfe8f0"><circle cx="32" cy="27" r="2.4"/><circle cx="21" cy="19" r="2.4"/><circle cx="43" cy="19" r="2.4"/>' +
+      '<circle cx="10" cy="27" r="2.4"/><circle cx="54" cy="27" r="2.4"/><circle cx="21" cy="35" r="2.4"/><circle cx="43" cy="35" r="2.4"/><circle cx="32" cy="43" r="2.4"/></g>' +
+      '<g fill="#fff" opacity=".9"><circle cx="31.4" cy="26.4" r=".8"/><circle cx="20.4" cy="18.4" r=".8"/><circle cx="42.4" cy="18.4" r=".8"/><circle cx="9.4" cy="26.4" r=".8"/><circle cx="53.4" cy="26.4" r=".8"/><circle cx="20.4" cy="34.4" r=".8"/><circle cx="42.4" cy="34.4" r=".8"/><circle cx="31.4" cy="42.4" r=".8"/></g>' +
+      '<circle cx="32" cy="14.5" r="5.4" fill="' + f('pb') + '"/><circle cx="30.2" cy="12.7" r="1.6" fill="#fff" opacity=".85"/>' +
+      '<g><rect x="2" y="50" width="11" height="9" rx="3" fill="#ff4d5e"/><rect x="14.5" y="50" width="11" height="9" rx="3" fill="#ffc83d"/>' +
+      '<rect x="27" y="50" width="10" height="9" rx="3" fill="#19d24a"/><rect x="38.5" y="50" width="11" height="9" rx="3" fill="#ffc83d"/><rect x="51" y="50" width="11" height="9" rx="3" fill="#ff4d5e"/></g>' +
+      '<g fill="#fff" opacity=".3"><rect x="3" y="51" width="9" height="2.2" rx="1"/><rect x="15.5" y="51" width="9" height="2.2" rx="1"/><rect x="28" y="51" width="8" height="2.2" rx="1"/><rect x="39.5" y="51" width="9" height="2.2" rx="1"/><rect x="52" y="51" width="9" height="2.2" rx="1"/></g>'
     ),
+
     mines: A(
-      '<polygon points="20,14 44,14 58,28 32,56 6,28" fill="#4de1ff"/>' +
-      '<polygon points="20,14 32,28 6,28" fill="#2db5d8"/><polygon points="44,14 58,28 32,28" fill="#8ef0ff"/>' +
-      '<polygon points="6,28 32,28 32,56" fill="#1f9ec0"/><polygon points="58,28 32,28 32,56" fill="#35c6e6"/>' +
-      '<polygon points="20,14 32,28 44,14" fill="#c4f8ff"/>'
+      shadow(32, 61.5, 15, 2.2) +
+      '<polygon points="6,28 24,28 32,58" fill="#1a9bc0"/><polygon points="24,28 40,28 32,58" fill="#4de1ff"/><polygon points="40,28 58,28 32,58" fill="#2bb3d6"/>' +
+      '<polygon points="6,28 20,16 24,28" fill="#7ce8ff"/><polygon points="20,16 44,16 40,28 24,28" fill="#cdf8ff"/><polygon points="44,16 58,28 40,28" fill="#9aeeff"/>' +
+      '<polygon points="6,28 20,16 44,16 58,28 32,58" fill="none" stroke="#0e5f78" stroke-width=".9" stroke-linejoin="round"/>' +
+      '<path d="M20 16l4 12M44 16l-4 12M24 28l8 30M40 28l-8 30" stroke="#0e5f78" stroke-width=".5" opacity=".5" fill="none"/>' +
+      '<path d="M50 4l1.4 4.2L55.6 9.6l-4.2 1.4L50 15.2l-1.4-4.2L44.4 9.6l4.2-1.4z" fill="#fff"/>' +
+      '<path d="M12 8l.9 2.7L15.6 11.6l-2.7.9L12 15.2l-.9-2.7-2.7-.9 2.7-.9z" fill="#fff" opacity=".85"/>'
     ),
+
     dice: A(
-      '<g transform="rotate(-14 32 32)"><rect x="10" y="10" width="44" height="44" rx="10" fill="#fff"/>' +
-      '<g fill="#1a2c38"><circle cx="22" cy="22" r="4"/><circle cx="42" cy="22" r="4"/><circle cx="32" cy="32" r="4"/><circle cx="22" cy="42" r="4"/><circle cx="42" cy="42" r="4"/></g></g>'
+      '<defs>' + lg('db', '#ffffff', '#d5dde8') + lg('df', '#ffffff', '#dbe3ed') + '</defs>' +
+      shadow(32, 61, 20, 2.4) +
+      '<g transform="rotate(14 44 22)"><rect x="30" y="6" width="26" height="26" rx="6.5" fill="' + f('db') + '"/>' +
+      '<g fill="#1a2c38"><circle cx="37" cy="13" r="2.4"/><circle cx="43" cy="19" r="2.4"/><circle cx="49" cy="25" r="2.4"/></g></g>' +
+      '<g transform="rotate(-11 24 42)"><rect x="8" y="26" width="32" height="32" rx="8" fill="' + f('df') + '"/>' +
+      '<rect x="8.6" y="26.6" width="30.8" height="30.8" rx="7.4" fill="none" stroke="#fff" stroke-width="1.2" opacity=".9"/>' +
+      '<g fill="#1a2c38"><circle cx="16.5" cy="34.5" r="3"/><circle cx="31.5" cy="34.5" r="3"/><circle cx="24" cy="42" r="3"/><circle cx="16.5" cy="49.5" r="3"/><circle cx="31.5" cy="49.5" r="3"/></g></g>'
     ),
+
     limbo: A(
-      '<path d="M26 42L32 58L38 42z" fill="#ffb23d"/><path d="M29 42L32 52L35 42z" fill="#ffe08a"/>' +
-      '<path d="M22 34L12 48L22 46z" fill="#ff4d5e"/><path d="M42 34L52 48L42 46z" fill="#ff4d5e"/>' +
-      '<path d="M32 5C42 13 44 28 42 42H22C20 28 22 13 32 5z" fill="#fff"/>' +
-      '<path d="M32 5C36 8 39 12 40 17H24C25 12 28 8 32 5z" fill="#ff4d5e"/>' +
-      '<circle cx="32" cy="27" r="5.5" fill="#4de1ff" stroke="#1a2c38" stroke-width="2"/>'
+      '<defs>' + lg('rb', '#ffffff', '#c9d3e0', 0, 0, 1, 0) + lg('rn', '#ff6b78', '#c9233a') + lg('lf', '#ffe38a', '#ff6a2b') + lg('rw', '#8cecff', '#2aa9cf', 0, 0, 1, 1) + '</defs>' +
+      '<g fill="#fff"><circle cx="9" cy="12" r="1"/><circle cx="56" cy="9" r="1.2" opacity=".8"/><circle cx="7" cy="38" r=".9" opacity=".7"/><circle cx="57" cy="34" r="1" opacity=".8"/><circle cx="50" cy="52" r=".8" opacity=".6"/></g>' +
+      '<path d="M25 44c1 8 3 13 7 17 4-4 6-9 7-17z" fill="' + f('lf') + '"/><path d="M28.5 44c.5 5 1.8 8 3.5 10.5 1.7-2.5 3-5.5 3.5-10.5z" fill="#fff6c4"/>' +
+      '<path d="M22 33c-5 3-9 8-10 15l10-3z" fill="#d92b42"/><path d="M42 33c5 3 9 8 10 15l-10-3z" fill="#d92b42"/>' +
+      '<path d="M32 3c9 7 12 19 10 41H22C20 22 23 10 32 3z" fill="' + f('rb') + '"/>' +
+      '<path d="M32 3c3 2.2 5.6 5.4 7.2 9.6H24.8C26.4 8.4 29 5.2 32 3z" fill="' + f('rn') + '"/>' +
+      '<rect x="22.4" y="38" width="19.2" height="3.2" fill="#d92b42"/>' +
+      '<circle cx="32" cy="26" r="6.4" fill="#22334a"/><circle cx="32" cy="26" r="4.8" fill="' + f('rw') + '"/><path d="M29.4 24.2a3.6 3.6 0 0 1 3-1.6" stroke="#fff" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".85"/>'
     ),
+
     coinflip: A(
-      '<circle cx="32" cy="32" r="25" fill="#ffc83d"/><circle cx="32" cy="32" r="19.5" fill="none" stroke="#e09b0c" stroke-width="3"/>' +
-      '<polygon points="32,17 36.4,26.8 47,28 39.2,35.2 41.4,45.8 32,40.4 22.6,45.8 24.8,35.2 17,28 27.6,26.8" fill="#e09b0c"/>' +
-      '<path d="M16 22A19 19 0 0 1 28 13" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".6"/>'
+      '<defs>' + rg('co', '#fff0a8', '#dd9209', 0.35, 0.28, 0.85) + lg('cs', '#fff4c0', '#e3a014') + '</defs>' +
+      shadow(32, 61, 21, 2.4) +
+      '<circle cx="32" cy="31" r="26" fill="' + f('co') + '"/>' +
+      '<circle cx="32" cy="31" r="26" fill="none" stroke="#b97806" stroke-width="1.6"/>' +
+      '<circle cx="32" cy="31" r="23" fill="none" stroke="#b97806" stroke-width="2" stroke-dasharray="1.3 1.7" opacity=".45"/>' +
+      '<circle cx="32" cy="31" r="19" fill="none" stroke="#fff3b8" stroke-width="1.4" opacity=".9"/>' +
+      '<polygon points="32,16 36.4,25.8 47,27 39.2,34.2 41.4,44.8 32,39.4 22.6,44.8 24.8,34.2 17,27 27.6,25.8" fill="' + f('cs') + '" stroke="#b97806" stroke-width=".9" stroke-linejoin="round"/>' +
+      '<path d="M14 21A20 20 0 0 1 26 11" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round" fill="none"/>'
     ),
+
     roulette: wheelArt(),
+
     slots: A(
-      '<rect x="3" y="8" width="58" height="40" rx="8" fill="#1a2c38" stroke="#ffc83d" stroke-width="3"/>' +
-      '<rect x="8" y="14" width="14" height="28" rx="3" fill="#fff"/><rect x="25" y="14" width="14" height="28" rx="3" fill="#fff"/><rect x="42" y="14" width="14" height="28" rx="3" fill="#fff"/>' +
-      '<circle cx="13.5" cy="30" r="3.4" fill="#e5384b"/><circle cx="18" cy="31.5" r="3.4" fill="#e5384b"/><path d="M13.5 26.6C15 22 17 21 19 20" stroke="#2fa84f" stroke-width="1.6" fill="none"/>' +
-      '<text x="32" y="36" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="20" fill="#e5384b">7</text>' +
-      '<rect x="44" y="26" width="10" height="8" rx="2" fill="#ffc83d"/><rect x="45.5" y="27.5" width="7" height="2" rx="1" fill="#fff" opacity=".55"/>' +
-      '<g fill="#00e701"><circle cx="14" cy="55" r="2.6"/><circle cx="26" cy="55" r="2.6" fill="#ffc83d"/><circle cx="38" cy="55" r="2.6"/><circle cx="50" cy="55" r="2.6" fill="#ffc83d"/></g>'
+      '<defs>' + lg('sb', '#ff5a6c', '#a8162d') + lg('sw', '#ffffff', '#e4eaf0') + '</defs>' +
+      shadow(32, 61, 24, 2.4) +
+      '<rect x="5" y="8" width="54" height="50" rx="10" fill="' + f('sb') + '" stroke="#ffc83d" stroke-width="2.4"/>' +
+      '<g fill="#fff6c2"><circle cx="14" cy="14" r="1.9"/><circle cx="23" cy="14" r="1.9" fill="#ffc83d"/><circle cx="32" cy="14" r="1.9"/><circle cx="41" cy="14" r="1.9" fill="#ffc83d"/><circle cx="50" cy="14" r="1.9"/></g>' +
+      '<rect x="10" y="20" width="38" height="26" rx="4" fill="' + f('sw') + '" stroke="#7a1424" stroke-width="2"/>' +
+      '<path d="M23 20v26M35 20v26" stroke="#c8d2dc" stroke-width="1"/>' +
+      '<circle cx="15.2" cy="35" r="3.1" fill="#e5384b"/><circle cx="19.2" cy="36" r="3.1" fill="#e5384b"/><path d="M15.2 31.9c1.4-4 3.2-5 5-5.6" stroke="#2fa84f" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+      '<text x="29" y="39.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="15" fill="#e5384b">7</text>' +
+      '<rect x="37.5" y="30" width="9" height="7.5" rx="1.8" fill="#ffc83d"/><rect x="38.8" y="31.3" width="6.4" height="1.8" rx=".9" fill="#fff" opacity=".6"/>' +
+      '<path d="M52 26h3.5v14" stroke="#d3dbe4" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="55.5" cy="24" r="3.6" fill="#ff4d5e"/><circle cx="54.4" cy="22.9" r="1.1" fill="#fff" opacity=".7"/>' +
+      '<rect x="16" y="50" width="26" height="4.2" rx="2.1" fill="#6e1020"/>'
     ),
+
     hilo: A(
-      '<g transform="rotate(14 32 32)"><rect x="18" y="8" width="30" height="42" rx="5" fill="#2f6bff"/><rect x="22" y="12" width="22" height="34" rx="3" fill="none" stroke="#9cb9ff" stroke-width="1.6"/></g>' +
-      '<g transform="rotate(-9 30 34)"><rect x="14" y="12" width="32" height="44" rx="5" fill="#fff"/>' +
-      '<text x="19" y="26" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="13" fill="#1a2c38">A</text>' +
-      '<path d="M30 49s-9-5.8-9-12.3a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12.3-9 12.3z" fill="#e5384b"/></g>'
+      '<defs>' + lg('hb', '#5584ff', '#2347b8') + '</defs>' +
+      shadow(32, 61, 22, 2.4) +
+      '<g transform="rotate(-16 22 50)"><rect x="9" y="9" width="29" height="42" rx="4.5" fill="' + f('hb') + '"/><rect x="12.5" y="12.5" width="22" height="35" rx="2.8" fill="none" stroke="#a8c0ff" stroke-width="1"/>' +
+      '<path d="M23.5 30l5-5.5-5-5.5-5 5.5z" fill="#a8c0ff" opacity=".7"/></g>' +
+      '<g transform="rotate(10 40 50)"><rect x="26" y="11" width="29" height="42" rx="4.5" fill="#fff"/>' +
+      '<text x="30.5" y="23" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10.5" fill="#1a2c38">A</text>' +
+      '<path d="M40.5 46.5s-7.8-5-7.8-10.6a4.4 4.4 0 0 1 7.8-2.7 4.4 4.4 0 0 1 7.8 2.7c0 5.6-7.8 10.6-7.8 10.6z" fill="#e5384b"/></g>' +
+      '<path d="M5 51l5-6 5 6z" fill="#19d24a"/><path d="M5 55l5 6 5-6z" fill="#ff4d5e"/>'
     ),
   };
 
@@ -99,14 +154,18 @@
     crown: U('<path d="M3.5 8.5 7.5 12 12 6l4.5 6 4-3.5-2 10h-13z"/><path d="M6.5 21h11"/>'),
     sliders: U('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
     back: U('<path d="M15 5l-7 7 7 7"/>'),
-    wallet: U('<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><circle cx="16" cy="13.5" r="1.2" fill="currentColor"/>'),
+    chevron: U('<path d="M9 5l7 7-7 7"/>'),
+    coin: T(
+      '<circle cx="12" cy="12" r="10" fill="#ffc83d"/><circle cx="12" cy="12" r="10" fill="none" stroke="#c98a10" stroke-width="1.2"/>' +
+      '<circle cx="12" cy="12" r="6.8" fill="none" stroke="#e09b0c" stroke-width="1.3"/>' +
+      '<path d="M12 7.6l1.2 2.7 2.9.3-2.2 2 .7 2.9L12 14l-2.6 1.5.7-2.9-2.2-2 2.9-.3z" fill="#e09b0c"/>'
+    ),
   };
 
   const tile = {
     gem: T(
-      '<polygon points="7,4 17,4 22,9.5 12,21 2,9.5" fill="#4de1ff"/>' +
-      '<polygon points="7,4 12,9.5 2,9.5" fill="#2db5d8"/><polygon points="17,4 22,9.5 12,9.5" fill="#8ef0ff"/>' +
-      '<polygon points="2,9.5 12,9.5 12,21" fill="#1f9ec0"/><polygon points="22,9.5 12,9.5 12,21" fill="#35c6e6"/>'
+      '<polygon points="2,9.5 9,9.5 12,21" fill="#1a9bc0"/><polygon points="9,9.5 15,9.5 12,21" fill="#4de1ff"/><polygon points="15,9.5 22,9.5 12,21" fill="#2bb3d6"/>' +
+      '<polygon points="2,9.5 7,4 9,9.5" fill="#7ce8ff"/><polygon points="7,4 17,4 15,9.5 9,9.5" fill="#cdf8ff"/><polygon points="17,4 22,9.5 15,9.5" fill="#9aeeff"/>'
     ),
     bomb: T(
       '<circle cx="11" cy="14" r="7" fill="#3a4c59"/><circle cx="8.5" cy="11.5" r="1.8" fill="#fff" opacity=".35"/>' +
@@ -146,12 +205,30 @@
     ),
   };
 
-  window.Icons = { art: art, ui: ui, tile: tile, suit: suit, sym: sym };
-
-  function inject() {
-    document.querySelectorAll('[data-art]').forEach((el) => { el.innerHTML = art[el.dataset.art] || ''; });
-    document.querySelectorAll('[data-icon]').forEach((el) => { el.innerHTML = ui[el.dataset.icon] || ''; });
+  let uid = 0;
+  function artHtml(name) {
+    const s = art[name];
+    if (!s) return '';
+    return s.split('{u}').join('-' + (++uid));
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+
+  // Fills every data-art / data-icon element under root that hasn't been filled yet.
+  function inject(root) {
+    const scope = root || document;
+    scope.querySelectorAll('[data-art]').forEach((el) => {
+      if (el.dataset.done) return;
+      el.innerHTML = artHtml(el.dataset.art);
+      el.dataset.done = '1';
+    });
+    scope.querySelectorAll('[data-icon]').forEach((el) => {
+      if (el.dataset.done) return;
+      el.innerHTML = ui[el.dataset.icon] || '';
+      el.dataset.done = '1';
+    });
+  }
+
+  window.Icons = { art: art, ui: ui, tile: tile, suit: suit, sym: sym, artHtml: artHtml, inject: inject };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => inject());
   else inject();
 })();

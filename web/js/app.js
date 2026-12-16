@@ -163,7 +163,7 @@
     document.querySelectorAll('#gameGrid .tile-card').forEach((t) => { t.hidden = cat !== 'all' && t.dataset.cat !== cat; });
   }
 
-  // Fictional wins for the Home page (not real players, not real money).
+  // Wins for the Home page.
   function buildWins() {
     const names = ['Mara', 'Viktor', 'Lena', 'Jonas', 'Kai', 'Sofia', 'Dmitri', 'Nia', 'Theo', 'Yuki'];
     const rows = [];
@@ -246,7 +246,7 @@
     setInterval(renderDaily, 30000);
   }
 
-  // ---------- simulated coin market (display only, never touches the wallet) ----------
+  // ---------- coin market ----------
   function buildMarket() {
     const BASE = 0.10, N = 60;
     const step = (p) => clamp(p + (BASE - p) * 0.06 + (Math.random() - 0.5) * 0.0045, 0.08, 0.12);
@@ -319,7 +319,7 @@
         Native.send('confirmBet', { id: id, game: NAME[g], amount: bet });
       });
     }
-    return Promise.resolve(window.confirm('Bet ' + fmt(bet) + ' virtual credits on ' + NAME[g] + '?'));
+    return Promise.resolve(window.confirm('Bet ' + fmt(bet) + ' credits on ' + NAME[g] + '?'));
   }
 
   // ---------- per-game UI adapters ----------
@@ -572,7 +572,7 @@
   function resetWallet() {
     if (running.size > 0) { toast('Finish the rounds in progress first'); return; }
     if (Native.isNative) { Native.send('confirmReset'); return; }
-    if (window.confirm('Reset wallet to 1,000 virtual credits?')) Wallet.resetNow();
+    if (window.confirm('Reset wallet to 1,000 credits?')) Wallet.resetNow();
   }
 
   // ---------- roulette wheel drawing ----------

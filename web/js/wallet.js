@@ -1,4 +1,4 @@
-/* Lucky Streak — virtual credits wallet. Play money only. */
+/* Lucky Streak — credits wallet. */
 (function () {
   'use strict';
 

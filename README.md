@@ -1,8 +1,6 @@
 # Lucky Streak
 
-A play-money casino-style app: nine HTML/CSS/JS games wrapped in a native SwiftUI shell with the iOS 26 tab bar.
-
-**Virtual credits — for entertainment only. No real money.** There are no deposits, withdrawals, payouts, crypto or payment APIs anywhere in this project.
+A casino-style app: nine HTML/CSS/JS games wrapped in a native SwiftUI shell with the iOS 26 tab bar.
 
 ## Layout
 
@@ -11,7 +9,7 @@ web/                 Plain HTML/CSS/JS. No build step, no libraries.
   index.html         All pages (Home, Games, 9 games, VIP, Settings)
   css/style.css      Dark slate theme with a configurable accent color
   js/icons.js        Hand-drawn SVG icons and game tile art (no emoji)
-  js/wallet.js       Virtual wallet, VIP levels, localStorage + native bridge
+  js/wallet.js       Wallet, VIP levels, localStorage + native bridge
   js/games.js        Game logic for all nine games
   js/app.js          UI wiring, bets, round flow, HUD, navigation
 design/
@@ -34,7 +32,7 @@ cd web && python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-Home has a promo carousel and a once-a-day reward of 500 virtual credits (it never counts towards VIP progress). Games can be filtered into Originals and Casino.
+Home has a promo carousel and a once-a-day reward of 500 credits (it never counts towards VIP progress). Games can be filtered into Originals and Casino.
 
 Use the bottom dock to move between tabs (Home, Games, VIP, Settings). Wallet state is kept in `localStorage`. If storage is disabled, the game falls back to in-memory state for the session.
 
@@ -74,7 +72,7 @@ Free Apple IDs need the app re-signed about every 7 days.
 
 ## Game rules (summary)
 
-- Wallet starts at 1,000 virtual credits. Bet via MIN / ½ / MAX / ALL IN. A bet can't exceed the balance or the VIP max bet.
+- Wallet starts at 1,000 credits. Bet via MIN / ½ / MAX / ALL IN. A bet can't exceed the balance or the VIP max bet.
 - Winning pays `bet × multiplier × VIP boost`. Losing loses the bet.
 - VIP level rises with total wagered. Each level raises the max bet by 250 and adds +5% to wins.
 - **Chicken Road**: cash out before the crash (1.1x–10x).
@@ -87,4 +85,4 @@ Free Apple IDs need the app re-signed about every 7 days.
 - **Slots**: three reels. 777 pays 100x, BAR 40x, Bell 20x, Lemon 10x, Cherry 6x, and any two cherries 1.2x. Slots carry a higher house edge (about 6%) than the other games.
 - **Hi-Lo**: guess whether the next card is higher or lower (ties count as a win). Each correct guess multiplies your payout. Cash out any time after the first correct guess.
 
-Randomness uses `Math.random()`. Most games have a house edge of about 1%, roulette about 2.7%. There is no provably-fair scheme, because nothing here involves real value.
+Randomness uses `Math.random()`. Most games have a house edge of about 1%, roulette about 2.7%.

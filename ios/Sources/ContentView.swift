@@ -53,13 +53,13 @@ struct ContentView: View {
             Button("Cancel", role: .cancel) {}
             Button("Reset", role: .destructive) { store.resetWallet() }
         } message: {
-            Text("Virtual credits go back to 1,000. This cannot be undone.")
+            Text("Credits go back to 1,000. This cannot be undone.")
         }
         .alert("Confirm bet", isPresented: betAlertBinding, presenting: store.betQueue.first) { bet in
             Button("Cancel", role: .cancel) { store.answerBet(false) }
             Button("Bet") { store.answerBet(true) }
         } message: { bet in
-            Text("Are you sure you want to bet \(bet.amount) virtual credits on \(bet.game)?")
+            Text("Are you sure you want to bet \(bet.amount) credits on \(bet.game)?")
         }
     }
 

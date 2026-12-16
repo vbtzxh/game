@@ -258,7 +258,7 @@
         : 0;
       return clamp(p + noise + drift + shock, MIN, MAX);
     };
-    const pts = [BASE];
+    const pts = [MIN];
     while (pts.length < N) pts.push(step(pts[pts.length - 1]));
     const open = pts[0];
     const draw = () => {

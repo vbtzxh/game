@@ -76,7 +76,7 @@ extension Color {
     /// Builds a color from "#RRGGBB".
     init(hex: String) {
         let clean = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
-        let value = UInt32(clean, radix: 16) ?? 0x34D399
+        let value = UInt32(clean, radix: 16) ?? 0x00E701
         self.init(
             red: Double((value >> 16) & 0xFF) / 255,
             green: Double((value >> 8) & 0xFF) / 255,

@@ -1,4 +1,4 @@
-/* Lucky Streak — the five games. Each returns a multiplier (0 = bet lost). */
+/* Lucky Streak — the games. Each returns a multiplier (0 = bet lost). */
 (function () {
   'use strict';
 
@@ -52,7 +52,7 @@
     ui.setChickenState('run');
     ui.setMult(1);
     ui.moveChicken(0);
-    ui.action.textContent = 'CASH OUT';
+    ui.action.textContent = 'Cash out';
     ui.action.disabled = false;
     ui.action.onclick = () => { if (!finished && cashed === null) cashed = mult; };
 
@@ -128,7 +128,7 @@
         ui.setMult(mult);
         ui.setLeft(m, safeTotal - k);
         ui.action.disabled = k === 0;
-        ui.action.textContent = k === 0 ? 'PICK A TILE' : 'CASH OUT ' + fmtInt(bet * mult);
+        ui.action.textContent = k === 0 ? 'Pick a tile' : 'Cash out ' + fmtInt(bet * mult);
       };
       const end = (mult, showBombs) => {
         if (done) return;
@@ -190,12 +190,151 @@
     return win ? target : 0;
   }
 
+  // ---------- COIN FLIP ----------
+  async function coinflip(bet, ui) {
+    const pick = ui.pick();
+    const result = rand() < 0.5 ? 'heads' : 'tails';
+    ui.action.disabled = true;
+    ui.flip(result);
+    await wait(1300);
+    return result === pick ? Number((EDGE * 2).toFixed(2)) : 0;   // 1.98x
+  }
+
+  // ---------- ROULETTE (single zero) ----------
+  const WHEEL_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+  const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+  const rlColor = (n) => (n === 0 ? 'green' : REDS.has(n) ? 'red' : 'black');
+  const RL_PAY = { red: 2, black: 2, odd: 2, even: 2, low: 2, high: 2, green: 36 };
+
+  function rlWins(pick, n) {
+    switch (pick) {
+      case 'green': return n === 0;
+      case 'red': return rlColor(n) === 'red';
+      case 'black': return rlColor(n) === 'black';
+      case 'odd': return n > 0 && n % 2 === 1;
+      case 'even': return n > 0 && n % 2 === 0;
+      case 'low': return n >= 1 && n <= 18;
+      case 'high': return n >= 19;
+      default: return false;
+    }
+  }
+
+  async function roulette(bet, ui) {
+    const pick = ui.pick();
+    const idx = Math.floor(rand() * WHEEL_ORDER.length);
+    const n = WHEEL_ORDER[idx];
+    ui.action.disabled = true;
+    ui.setResult(null);
+    ui.spin(idx);
+    await wait(3400);
+    ui.setResult(n, rlColor(n));
+    await wait(350);
+    return rlWins(pick, n) ? RL_PAY[pick] : 0;
+  }
+
+  // ---------- SLOTS ----------
+  const SYMS = [['cherry', 30], ['lemon', 25], ['bell', 20], ['bar', 15], ['seven', 10]];
+  const PAY3 = { seven: 100, bar: 40, bell: 20, lemon: 10, cherry: 6 };
+  const pickSym = () => {
+    let r = rand() * 100;
+    for (const s of SYMS) { if (r < s[1]) return s[0]; r -= s[1]; }
+    return 'cherry';
+  };
+  const anySym = () => SYMS[Math.floor(rand() * SYMS.length)][0];
+
+  async function slots(bet, ui) {
+    const out = [pickSym(), pickSym(), pickSym()];
+    ui.action.disabled = true;
+    ui.reelReset();
+    for (let i = 0; i < 3; i++) ui.reelSpin(i, true);
+    for (let i = 0; i < 3; i++) {
+      const ticks = 7 + i * 5;
+      for (let k = 0; k < ticks; k++) {
+        for (let j = i; j < 3; j++) ui.reelShow(j, anySym());
+        await wait(65);
+      }
+      ui.reelShow(i, out[i]);
+      ui.reelSpin(i, false);
+    }
+
+    let mult = 0;
+    let hits = [];
+    if (out[0] === out[1] && out[1] === out[2]) {
+      mult = PAY3[out[0]];
+      hits = [0, 1, 2];
+    } else {
+      hits = out.map((s, i) => (s === 'cherry' ? i : -1)).filter((i) => i >= 0);
+      if (hits.length === 2) mult = 1.2;
+      else hits = [];
+    }
+    hits.forEach((i) => ui.reelHit(i));
+    await wait(450);
+    return mult;
+  }
+
+  // ---------- HI-LO (cash out any time after a correct guess) ----------
+  const SUITS = ['heart', 'diamond', 'spade', 'club'];
+  const randSuit = () => SUITS[Math.floor(rand() * 4)];
+  // Higher/lower both count ties as wins. Certain wins pay 1x (no free money).
+  const hiloStep = (p) => (p >= 1 ? 1 : Math.max(1, Number((EDGE / p).toFixed(2))));
+
+  async function hilo(bet, ui) {
+    let rank = 1 + Math.floor(rand() * 13);
+    let suit = randSuit();
+    let mult = 1, wins = 0, done = false;
+
+    return new Promise((resolve) => {
+      ui.clearHist();
+      ui.setCard(rank, suit);
+
+      const refresh = () => {
+        ui.setOdds(hiloStep((14 - rank) / 13), hiloStep(rank / 13));
+        ui.setMult(mult);
+        ui.enableGuess(true);
+        ui.action.disabled = wins === 0;
+        ui.action.textContent = wins === 0 ? 'Pick higher or lower' : 'Cash out ' + fmtInt(bet * mult);
+      };
+      const end = (m) => {
+        if (done) return;
+        done = true;
+        ui.enableGuess(false);
+        ui.action.onclick = null;
+        ui.action.disabled = true;
+        resolve(m);
+      };
+      const guess = (higher) => {
+        if (done) return;
+        const step = hiloStep(higher ? (14 - rank) / 13 : rank / 13);
+        const nr = 1 + Math.floor(rand() * 13);
+        const ns = randSuit();
+        const ok = higher ? nr >= rank : nr <= rank;
+        ui.pushHist(rank, suit);
+        rank = nr;
+        suit = ns;
+        ui.setCard(rank, suit);
+        if (!ok) { end(0); return; }
+        mult = Number((mult * step).toFixed(2));
+        wins++;
+        refresh();
+      };
+
+      ui.onGuess(guess);
+      ui.action.onclick = () => { if (!done && wins > 0) end(mult); };
+      refresh();
+    });
+  }
+
   window.Games = {
     chicken: chicken,
     plinko: plinko,
     mines: mines,
     dice: dice,
     limbo: limbo,
+    coinflip: coinflip,
+    roulette: roulette,
+    slots: slots,
+    hilo: hilo,
     tables: TABLES,
+    wheel: { order: WHEEL_ORDER, color: rlColor },
   };
 })();

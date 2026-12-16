@@ -9,135 +9,218 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="hud">
-    <div>
-      <span class="label">Balance</span>
-      <span id="balance" class="num">0</span>
+  <header class="top">
+    <div class="balance">
+      <span class="ico" data-icon="wallet"></span>
+      <span id="balance" class="bal-num">0</span>
+      <span class="bal-unit">credits</span>
     </div>
-    <div class="hud-right">
-      <span class="label">Bet</span>
-      <span id="hudBet" class="num small">10</span>
+    <div class="top-right">
+      <span class="chip">Bet <b id="hudBet">10</b></span>
+      <span class="chip">VIP <b id="level">1</b></span>
     </div>
-    <div class="vipbar">
-      <span class="label">VIP <span id="level">1</span></span>
-      <div class="bar"><i id="levelBar"></i></div>
-    </div>
+    <div class="levelbar"><i id="levelBar"></i></div>
   </header>
-  <div class="ticker"><div class="ticker-track" id="ticker"></div></div>
 
   <main>
     <!-- HOME -->
     <section class="page" data-page="home" hidden>
-      <h1>Home</h1>
-      <div class="panel feature">
-        <span class="label">Featured</span>
-        <div class="feature-title">Plinko</div>
-        <p class="muted">Drop as many balls as you like. Edge slots pay 10x.</p>
-        <button class="action" data-go="plinko">Play Plinko</button>
+      <div class="hero" data-go="plinko" role="button">
+        <div class="hero-text">
+          <span class="hero-tag">Featured</span>
+          <h2>Plinko</h2>
+          <p>Drop as many balls as you like.<br>Edge slots pay 10x.</p>
+          <span class="hero-btn">Play now</span>
+        </div>
+        <span class="art art-plinko hero-art" data-art="plinko"></span>
       </div>
-      <div class="list">
-        <button class="row" data-go="chicken"><span class="row-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="11" cy="14" rx="7" ry="5.5"/><circle cx="17" cy="8" r="3"/><path d="M16 5.2c.4-1.4 1.6-1.6 2-.6M20 8h2l-2 1.2M10 19.5v2M14 19.5v2"/></svg></span><span class="row-txt"><b>Chicken Road</b><small>Cash out before the crash</small></span></button>
-        <button class="row" data-go="mines"><span class="row-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9 4l-2 5 5 11 5-11-2-5"/></svg></span><span class="row-txt"><b>Mines</b><small>Find gems, avoid bombs</small></span></button>
-        <button class="row" data-go="vip"><span class="row-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5 7.5 12 12 6.5l4.5 5.5 4-3.5-2 10h-13z"/></svg></span><span class="row-txt"><b>VIP</b><small>Your level and perks</small></span></button>
-      </div>
+
+      <h3 class="sec">Popular</h3>
+      <div class="hscroll" id="popularRow"></div>
+
+      <h3 class="sec">Recent wins</h3>
+      <div class="wins" id="winsList"></div>
     </section>
 
     <!-- GAMES -->
     <section class="page" data-page="games" hidden>
       <h1>Games</h1>
-      <div class="list">
-        <button class="row" data-go="chicken"><span class="row-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="11" cy="14" rx="7" ry="5.5"/><circle cx="17" cy="8" r="3"/><path d="M16 5.2c.4-1.4 1.6-1.6 2-.6M20 8h2l-2 1.2M10 19.5v2M14 19.5v2"/></svg></span><span class="row-txt"><b>Chicken Road</b><small>Cash out before the crash</small></span></button>
-        <button class="row" data-go="plinko"><span class="row-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.2"/><circle cx="8" cy="8.5" r="1.2"/><circle cx="16" cy="8.5" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="12" cy="13" r="1.2"/><circle cx="19" cy="13" r="1.2"/><circle cx="12" cy="19" r="2.2" fill="currentColor"/></svg></span><span class="row-txt"><b>Plinko</b><small>Drop balls into the buckets</small></span></button>
-        <button class="row" data-go="mines"><span class="row-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9 4l-2 5 5 11 5-11-2-5"/></svg></span><span class="row-txt"><b>Mines</b><small>Find gems, avoid bombs</small></span></button>
-        <button class="row" data-go="dice"><span class="row-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/></svg></span><span class="row-txt"><b>Dice</b><small>Roll under or over</small></span></button>
-        <button class="row" data-go="limbo"><span class="row-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 2.2 4 5.2 4 9l-4 4-4-4c0-3.8 1-6.8 4-9z"/><circle cx="12" cy="10" r="1.6"/><path d="M8 13.5 5.5 16l3 .5M16 13.5 18.5 16l-3 .5M10 17.5 12 21l2-3.5"/></svg></span><span class="row-txt"><b>Limbo</b><small>How high will it go</small></span></button>
-      </div>
+      <div class="tiles" id="gameGrid"></div>
     </section>
 
     <!-- CHICKEN ROAD -->
     <section class="page" data-page="chicken" hidden>
-      <a class="back" data-go="games">&larr; Games</a>
-      <h1>Chicken Road</h1>
-      <div class="panel">
+      <div class="gh"><a class="back" data-go="games" data-icon="back"></a><h1>Chicken Road</h1></div>
+      <div class="stage">
         <div class="mult" id="ch-mult">1.00x</div>
         <div class="road" id="ch-road" data-state="idle">
-          <span class="chicken" id="ch-chicken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="11" cy="14" rx="7" ry="5.5"/><circle cx="17" cy="8" r="3"/><path d="M16 5.2c.4-1.4 1.6-1.6 2-.6M20 8h2l-2 1.2M10 19.5v2M14 19.5v2"/></svg></span>
+          <span class="chicken art-sm" id="ch-chicken" data-art="chicken"></span>
         </div>
+      </div>
+      <div class="controls">
         <div class="bet-slot" data-bet="chicken"></div>
-        <button class="action" id="ch-btn">Start round</button>
+        <button class="action" id="ch-btn">Bet</button>
       </div>
     </section>
 
     <!-- PLINKO (rounds can overlap) -->
     <section class="page" data-page="plinko" hidden>
-      <a class="back" data-go="games">&larr; Games</a>
-      <h1>Plinko</h1>
-      <div class="panel">
-        <label class="field">Rows
-          <select id="pl-rows">
-            <option value="8">9 buckets</option>
-            <option value="12">13 buckets</option>
-          </select>
-        </label>
+      <div class="gh"><a class="back" data-go="games" data-icon="back"></a><h1>Plinko</h1></div>
+      <div class="stage">
         <div class="board" id="pl-board"></div>
         <div class="buckets" id="pl-buckets"></div>
+      </div>
+      <div class="controls">
+        <label class="field">Rows
+          <select id="pl-rows">
+            <option value="8">8 rows · 9 buckets</option>
+            <option value="12">12 rows · 13 buckets</option>
+          </select>
+        </label>
         <div class="bet-slot" data-bet="plinko"></div>
-        <button class="action" id="pl-btn">Drop ball</button>
+        <button class="action" id="pl-btn">Bet</button>
       </div>
     </section>
 
     <!-- MINES -->
     <section class="page" data-page="mines" hidden>
-      <a class="back" data-go="games">&larr; Games</a>
-      <h1>Mines</h1>
-      <div class="panel">
+      <div class="gh"><a class="back" data-go="games" data-icon="back"></a><h1>Mines</h1></div>
+      <div class="stage">
         <div class="mult" id="mn-mult">1.00x</div>
+        <div class="grid" id="mn-grid"></div>
         <div class="stats" id="mn-left"></div>
+      </div>
+      <div class="controls">
         <label class="field">Mines
           <select id="mn-count">
             <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
             <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
           </select>
         </label>
-        <div class="grid" id="mn-grid"></div>
         <div class="bet-slot" data-bet="mines"></div>
-        <button class="action" id="mn-btn">Start</button>
+        <button class="action" id="mn-btn">Bet</button>
       </div>
     </section>
 
     <!-- DICE -->
     <section class="page" data-page="dice" hidden>
-      <a class="back" data-go="games">&larr; Games</a>
-      <h1>Dice</h1>
-      <div class="panel">
+      <div class="gh"><a class="back" data-go="games" data-icon="back"></a><h1>Dice</h1></div>
+      <div class="stage">
         <div class="roll" id="dc-roll">--.--</div>
-        <label class="field">Mode
-          <select id="dc-mode">
-            <option value="under">Under</option>
-            <option value="over">Over</option>
-          </select>
-        </label>
+        <div class="dicebar"><i id="dc-fill"></i></div>
+        <div class="stats" id="dc-info"></div>
+      </div>
+      <div class="controls">
+        <div class="seg two" id="dc-mode">
+          <button type="button" data-mode="under" class="on">Roll under</button>
+          <button type="button" data-mode="over">Roll over</button>
+        </div>
         <label class="field">Target <span id="dc-target-val">50</span>
           <input type="range" id="dc-target" min="2" max="98" value="50">
         </label>
-        <div class="stats" id="dc-info"></div>
         <div class="bet-slot" data-bet="dice"></div>
-        <button class="action" id="dc-btn">Roll</button>
+        <button class="action" id="dc-btn">Bet</button>
       </div>
     </section>
 
     <!-- LIMBO -->
     <section class="page" data-page="limbo" hidden>
-      <a class="back" data-go="games">&larr; Games</a>
-      <h1>Limbo</h1>
-      <div class="panel">
-        <div class="lane"><div class="rocket" id="lb-rocket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 2.2 4 5.2 4 9l-4 4-4-4c0-3.8 1-6.8 4-9z"/><circle cx="12" cy="10" r="1.6"/><path d="M8 13.5 5.5 16l3 .5M16 13.5 18.5 16l-3 .5M10 17.5 12 21l2-3.5"/></svg></div></div>
+      <div class="gh"><a class="back" data-go="games" data-icon="back"></a><h1>Limbo</h1></div>
+      <div class="stage">
+        <div class="lane"><div class="rocket art-sm" id="lb-rocket" data-art="limbo"></div></div>
         <div class="mult" id="lb-display">1.00x</div>
-        <label class="field">Target
+      </div>
+      <div class="controls">
+        <label class="field">Target multiplier
           <input type="number" id="lb-target" min="1.1" max="100" step="0.1" value="2">
         </label>
         <div class="bet-slot" data-bet="limbo"></div>
-        <button class="action" id="lb-btn">Launch</button>
+        <button class="action" id="lb-btn">Bet</button>
+      </div>
+    </section>
+
+    <!-- COIN FLIP -->
+    <section class="page" data-page="coinflip" hidden>
+      <div class="gh"><a class="back" data-go="games" data-icon="back"></a><h1>Coin Flip</h1></div>
+      <div class="stage">
+        <div class="coin-wrap">
+          <div class="coin" id="cf-coin">
+            <div class="face heads" data-art="coinflip"></div>
+            <div class="face tails"><span>T</span></div>
+          </div>
+        </div>
+        <div class="stats" id="cf-info">Pays 1.98x</div>
+      </div>
+      <div class="controls">
+        <div class="seg two" id="cf-pick">
+          <button type="button" data-pick="heads" class="on">Heads</button>
+          <button type="button" data-pick="tails">Tails</button>
+        </div>
+        <div class="bet-slot" data-bet="coinflip"></div>
+        <button class="action" id="cf-btn">Flip</button>
+      </div>
+    </section>
+
+    <!-- ROULETTE -->
+    <section class="page" data-page="roulette" hidden>
+      <div class="gh"><a class="back" data-go="games" data-icon="back"></a><h1>Roulette</h1></div>
+      <div class="stage">
+        <div class="wheel-wrap">
+          <div class="wheel-ptr"></div>
+          <div class="wheel" id="rl-wheel"></div>
+        </div>
+        <div class="rl-result" id="rl-result">--</div>
+      </div>
+      <div class="controls">
+        <div class="rl-bets" id="rl-bets">
+          <button type="button" data-rl="red" class="rl red on">Red<small>2x</small></button>
+          <button type="button" data-rl="black" class="rl black">Black<small>2x</small></button>
+          <button type="button" data-rl="green" class="rl green">Zero<small>36x</small></button>
+          <button type="button" data-rl="odd" class="rl">Odd<small>2x</small></button>
+          <button type="button" data-rl="even" class="rl">Even<small>2x</small></button>
+          <button type="button" data-rl="low" class="rl">1-18<small>2x</small></button>
+          <button type="button" data-rl="high" class="rl">19-36<small>2x</small></button>
+        </div>
+        <div class="bet-slot" data-bet="roulette"></div>
+        <button class="action" id="rl-btn">Spin</button>
+      </div>
+    </section>
+
+    <!-- SLOTS -->
+    <section class="page" data-page="slots" hidden>
+      <div class="gh"><a class="back" data-go="games" data-icon="back"></a><h1>Slots</h1></div>
+      <div class="stage">
+        <div class="reels">
+          <div class="reel" id="sl-r0"></div>
+          <div class="reel" id="sl-r1"></div>
+          <div class="reel" id="sl-r2"></div>
+        </div>
+        <div class="paytable">
+          <span>777 <b>100x</b></span><span>BAR <b>40x</b></span><span>Bell <b>20x</b></span>
+          <span>Lemon <b>10x</b></span><span>Cherry <b>6x</b></span><span>2 Cherries <b>1.2x</b></span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="bet-slot" data-bet="slots"></div>
+        <button class="action" id="sl-btn">Spin</button>
+      </div>
+    </section>
+
+    <!-- HI-LO -->
+    <section class="page" data-page="hilo" hidden>
+      <div class="gh"><a class="back" data-go="games" data-icon="back"></a><h1>Hi-Lo</h1></div>
+      <div class="stage">
+        <div class="mult" id="hl-mult">1.00x</div>
+        <div class="card-face" id="hl-card"></div>
+        <div class="hist" id="hl-hist"></div>
+        <div class="hl-pick">
+          <button type="button" id="hl-hi" disabled>Higher or same<small id="hl-hi-m"></small></button>
+          <button type="button" id="hl-lo" disabled>Lower or same<small id="hl-lo-m"></small></button>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="bet-slot" data-bet="hilo"></div>
+        <button class="action" id="hl-btn">Bet</button>
       </div>
     </section>
 
@@ -145,8 +228,8 @@
     <section class="page" data-page="vip" hidden>
       <h1>VIP</h1>
       <div class="panel">
-        <div class="mult" id="vip-level">Level 1</div>
-        <div class="bar big"><i id="vip-bar"></i></div>
+        <div class="vip-level" id="vip-level">Level 1</div>
+        <div class="bar"><i id="vip-bar"></i></div>
         <p class="stats" id="vip-next"></p>
         <p class="muted">Each level raises your max bet by 250 and adds 5% to every win.</p>
       </div>
@@ -174,7 +257,7 @@
       </div>
 
       <div class="panel">
-        <label class="row-toggle">Accent color <input type="color" id="accentPicker" value="#34d399"></label>
+        <label class="row-toggle">Accent color <input type="color" id="accentPicker" value="#00e701"></label>
         <label class="row-toggle">Hide status bar <input type="checkbox" id="statusToggle" class="switch"></label>
         <label class="row-toggle">Confirm bets <input type="checkbox" id="confirmToggle" class="switch"></label>
         <label class="row-toggle">Haptics <input type="checkbox" id="hapticToggle" class="switch"></label>
@@ -190,20 +273,20 @@
   </main>
 
   <nav class="dock">
-    <a href="#home" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 10v9.5h12V10"/></svg><span>Home</span></a>
-    <a href="#games" data-go="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>Games</span></a>
-    <a href="#vip" data-go="vip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5 7.5 12 12 6.5l4.5 5.5 4-3.5-2 10h-13z"/></svg><span>VIP</span></a>
-    <a href="#settings" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></a>
+    <a href="#home" data-go="home"><span data-icon="home"></span><span>Home</span></a>
+    <a href="#games" data-go="games"><span data-icon="grid"></span><span>Games</span></a>
+    <a href="#vip" data-go="vip"><span data-icon="crown"></span><span>VIP</span></a>
+    <a href="#settings" data-go="settings"><span data-icon="sliders"></span><span>Settings</span></a>
   </nav>
 
   <template id="betTpl">
     <div class="bet-panel">
-      <label class="field">Bet
+      <label class="field">Bet amount
         <input type="number" class="bet-input" min="1" step="1" inputmode="numeric">
       </label>
       <div class="quick">
         <button type="button" data-q="min">Min</button>
-        <button type="button" data-q="half">Half</button>
+        <button type="button" data-q="half">&frac12;</button>
         <button type="button" data-q="max">Max</button>
         <button type="button" data-q="all">All in</button>
       </div>
@@ -212,6 +295,7 @@
 
   <canvas id="fx"></canvas>
 
+  <script src="js/icons.js"></script>
   <script src="js/wallet.js"></script>
   <script src="js/games.js"></script>
   <script src="js/app.js"></script>

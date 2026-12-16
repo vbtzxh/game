@@ -38,7 +38,7 @@ final class WalletStore: ObservableObject {
     init() {
         walletJSON = defaults.string(forKey: Self.walletKey)
         hideStatusBar = defaults.bool(forKey: Self.hideStatusKey)
-        accentHex = defaults.string(forKey: Self.accentKey) ?? "#34D399"
+        accentHex = defaults.string(forKey: Self.accentKey) ?? "#00E701"
     }
 
     func update(json: String) {

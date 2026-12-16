@@ -3,20 +3,31 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const PAGES = ['home', 'games', 'chicken', 'plinko', 'mines', 'dice', 'limbo', 'vip', 'settings'];
-  const GAMES = ['chicken', 'plinko', 'mines', 'dice', 'limbo'];
+
+  const GAME_LIST = [
+    { id: 'plinko', name: 'Plinko', tag: 'Drop balls' },
+    { id: 'chicken', name: 'Chicken Road', tag: 'Crash' },
+    { id: 'mines', name: 'Mines', tag: 'Cash out' },
+    { id: 'slots', name: 'Slots', tag: '3 reels' },
+    { id: 'roulette', name: 'Roulette', tag: 'Single zero' },
+    { id: 'dice', name: 'Dice', tag: 'Over / under' },
+    { id: 'limbo', name: 'Limbo', tag: 'Pick a target' },
+    { id: 'coinflip', name: 'Coin Flip', tag: '50 / 50' },
+    { id: 'hilo', name: 'Hi-Lo', tag: 'Cards' },
+  ];
+  const GAMES = GAME_LIST.map((g) => g.id);
+  const NAME = {};
+  GAME_LIST.forEach((g) => { NAME[g.id] = g.name; });
+  const PAGES = ['home', 'games', 'vip', 'settings'].concat(GAMES);
   const CONCURRENT = { plinko: true };   // rapid-fire games: overlapping rounds allowed
-  const NAME = { chicken: 'Chicken Road', plinko: 'Plinko', mines: 'Mines', dice: 'Dice', limbo: 'Limbo' };
-  const DEFAULT_ACCENT = '#34d399';
+  const DEFAULT_ACCENT = '#00e701';
+  const IDLE_LABEL = { coinflip: 'Flip', roulette: 'Spin', slots: 'Spin' };
+
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const F = () => window.Prefs.factor();
-
-  const SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">';
-  const ICON = {
-    gem: SVG_OPEN + '<path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9 4l-2 5 5 11 5-11-2-5"/></svg>',
-    bomb: SVG_OPEN + '<circle cx="10" cy="14" r="6"/><path d="M13.5 10.5 16 8h3V5"/></svg>',
-  };
+  const rankLabel = (r) => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[r] || String(r));
+  const isRedSuit = (s) => s === 'heart' || s === 'diamond';
 
   // ---------- storage (every access guarded) ----------
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
@@ -64,7 +75,7 @@
     const ctx = c.getContext('2d');
     c.width = innerWidth;
     c.height = innerHeight;
-    const colors = [getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), '#e8c26a', '#ff5468', '#ececf1'];
+    const colors = [getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), '#ffc83d', '#ff4d5e', '#e8eff4'];
     const ps = Array.from({ length: 120 }, () => ({
       x: innerWidth / 2, y: innerHeight / 3,
       vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 12 - 4,
@@ -90,11 +101,21 @@
 
   function setHudBet(v) { $('hudBet').textContent = fmt(Math.max(0, Number(v) || 0)); }
 
-  // ---------- accent color ----------
   function applyAccent(hex) {
     if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
     document.documentElement.style.setProperty('--accent', hex);
   }
+
+  // Single-choice segmented buttons: marks the clicked one with .on.
+  function bindSeg(container, onChange) {
+    container.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b || b.disabled || !container.contains(b)) return;
+      container.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      if (onChange) onChange(b);
+    });
+  }
+  const chosen = (container, attr) => container.querySelector('button.on').dataset[attr];
 
   // ---------- HUD / VIP ----------
   function renderVip() {
@@ -115,6 +136,34 @@
     $('level').textContent = Wallet.level();
     $('levelBar').style.width = (Wallet.progress().pct * 100).toFixed(1) + '%';
     renderVip();
+  }
+
+  // ---------- game tiles + recent wins ----------
+  function tileHtml(g) {
+    return '<button class="tile-card" data-go="' + g.id + '">' +
+      '<span class="art art-' + g.id + '" data-art="' + g.id + '"></span>' +
+      '<b>' + g.name + '</b><small>' + g.tag + '</small></button>';
+  }
+
+  function buildTiles() {
+    $('gameGrid').innerHTML = GAME_LIST.map(tileHtml).join('');
+    $('popularRow').innerHTML = GAME_LIST.slice(0, 6).map(tileHtml).join('');
+    // Icons.js runs on load; fill the tiles that were just created.
+    document.querySelectorAll('.tile-card [data-art]').forEach((el) => { el.innerHTML = Icons.art[el.dataset.art] || ''; });
+  }
+
+  // Fictional wins for the Home page (not real players, not real money).
+  function buildWins() {
+    const names = ['Mara', 'Viktor', 'Lena', 'Jonas', 'Kai', 'Sofia', 'Dmitri', 'Nia', 'Theo', 'Yuki'];
+    const rows = [];
+    for (let i = 0; i < 6; i++) {
+      const n = names[(Math.random() * names.length) | 0];
+      const g = GAME_LIST[(Math.random() * GAME_LIST.length) | 0];
+      const m = (1.5 + Math.random() * 30).toFixed(2);
+      const w = fmt(10 * (1 + Math.random() * 600));
+      rows.push('<div class="win-row"><span>' + n + '</span><small>' + g.name + ' · ' + m + 'x</small><span class="amt">+' + w + '</span></div>');
+    }
+    $('winsList').innerHTML = rows.join('');
   }
 
   // ---------- bets ----------
@@ -140,7 +189,8 @@
   }
 
   function lockControls(g, on) {
-    document.querySelectorAll('[data-page="' + g + '"] input, [data-page="' + g + '"] select, [data-page="' + g + '"] button[data-q]')
+    const root = '[data-page="' + g + '"] ';
+    document.querySelectorAll(root + 'input, ' + root + 'select, ' + root + 'button[data-q], ' + root + '.seg button, ' + root + '.rl-bets button')
       .forEach((el) => { el.disabled = on; });
   }
 
@@ -167,15 +217,13 @@
   const UI = {
     chicken: {
       action: $('ch-btn'),
-      idle() { this.action.textContent = 'Start round'; this.action.disabled = false; },
       setMult(m) { $('ch-mult').textContent = m.toFixed(2) + 'x'; },
-      moveChicken(p) { $('ch-chicken').style.left = (clamp(p, 0, 0.92) * 88) + '%'; },
+      moveChicken(p) { $('ch-chicken').style.left = (clamp(p, 0, 0.92) * 86) + '%'; },
       setChickenState(s) { $('ch-road').dataset.state = s; },
     },
 
     plinko: {
       action: $('pl-btn'),
-      idle() { this.action.textContent = 'Drop ball'; this.action.disabled = false; },
       rows() { return Number($('pl-rows').value); },
       buildPlinko(rows, table) {
         this._rows = rows;
@@ -225,7 +273,6 @@
 
     mines: {
       action: $('mn-btn'),
-      idle() { this.action.textContent = 'Start'; this.action.disabled = false; },
       mines() { return Number($('mn-count').value); },
       buildGrid() {
         const g = $('mn-grid');
@@ -239,13 +286,13 @@
       },
       tile(i) { return $('mn-grid').children[i]; },
       lockGrid() { [...$('mn-grid').children].forEach((t) => { t.onclick = null; }); },
-      markSafe(i) { const t = this.tile(i); t.innerHTML = ICON.gem; t.classList.add('safe'); },
-      markMine(i) { const t = this.tile(i); t.innerHTML = ICON.bomb; t.classList.add('mine'); },
+      markSafe(i) { const t = this.tile(i); t.innerHTML = Icons.tile.gem; t.classList.add('safe'); },
+      markMine(i) { const t = this.tile(i); t.innerHTML = Icons.tile.bomb; t.classList.add('mine'); },
       revealMines(set) {
         set.forEach((i) => {
           const t = this.tile(i);
           if (!t.classList.contains('safe') && !t.classList.contains('mine')) {
-            t.innerHTML = ICON.bomb;
+            t.innerHTML = Icons.tile.bomb;
             t.classList.add('mine');
           }
         });
@@ -256,9 +303,8 @@
 
     dice: {
       action: $('dc-btn'),
-      idle() { this.action.textContent = 'Roll'; this.action.disabled = false; },
       target() { return Number($('dc-target').value); },
-      isUnder() { return $('dc-mode').value === 'under'; },
+      isUnder() { return chosen($('dc-mode'), 'mode') === 'under'; },
       showRoll(v, win) {
         const el = $('dc-roll');
         el.textContent = v.toFixed(2);
@@ -268,16 +314,95 @@
 
     limbo: {
       action: $('lb-btn'),
-      idle() { this.action.textContent = 'Launch'; this.action.disabled = false; },
       target() { return clamp(Number($('lb-target').value) || 2, 1.1, 100); },
       setLimbo(v, win) {
         const el = $('lb-display');
         el.textContent = v.toFixed(2) + 'x';
         el.style.color = win === undefined ? '' : win ? 'var(--accent)' : 'var(--loss)';
-        $('lb-rocket').style.bottom = clamp(4 + Math.log(v) * 22, 4, 85) + '%';
+        $('lb-rocket').style.bottom = clamp(4 + Math.log(v) * 22, 4, 62) + '%';
+      },
+    },
+
+    coinflip: {
+      action: $('cf-btn'),
+      _deg: 0,
+      pick() { return chosen($('cf-pick'), 'pick'); },
+      flip(side) {
+        const want = side === 'tails' ? 180 : 0;
+        const delta = ((want - (this._deg % 360)) % 360 + 360) % 360;
+        this._deg += 1080 + delta;
+        const coin = $('cf-coin');
+        coin.style.transitionDuration = (1.2 * F()) + 's';
+        coin.style.transform = 'rotateY(' + this._deg + 'deg)';
+      },
+    },
+
+    roulette: {
+      action: $('rl-btn'),
+      _deg: 0,
+      pick() { return chosen($('rl-bets'), 'rl'); },
+      spin(idx) {
+        const step = 360 / Games.wheel.order.length;
+        const want = (((-(idx + 0.5) * step) % 360) + 360) % 360;
+        const delta = (((want - (this._deg % 360)) % 360) + 360) % 360;
+        this._deg += 360 * 5 + delta;
+        const w = $('rl-wheel');
+        w.style.transitionDuration = (3.2 * F()) + 's';
+        w.style.transform = 'rotate(' + this._deg + 'deg)';
+      },
+      setResult(n, color) {
+        const el = $('rl-result');
+        el.textContent = n === null ? '--' : n;
+        el.className = 'rl-result' + (color ? ' ' + color : '');
+      },
+    },
+
+    slots: {
+      action: $('sl-btn'),
+      reelShow(i, sym) { $('sl-r' + i).innerHTML = Icons.sym[sym]; },
+      reelSpin(i, on) { $('sl-r' + i).classList.toggle('spin', on); },
+      reelHit(i) { $('sl-r' + i).classList.add('hit'); },
+      reelReset() { for (let i = 0; i < 3; i++) $('sl-r' + i).classList.remove('hit'); },
+    },
+
+    hilo: {
+      action: $('hl-btn'),
+      fn: null,
+      setCard(rank, suit) {
+        const el = $('hl-card');
+        el.className = 'card-face' + (isRedSuit(suit) ? ' red' : '');
+        el.innerHTML = '<span class="rk">' + rankLabel(rank) + '</span><span class="su">' + Icons.suit[suit] + '</span>';
+      },
+      clearHist() { $('hl-hist').innerHTML = ''; },
+      pushHist(rank, suit) {
+        const s = document.createElement('span');
+        if (isRedSuit(suit)) s.className = 'red';
+        s.innerHTML = rankLabel(rank) + Icons.suit[suit];
+        const h = $('hl-hist');
+        h.appendChild(s);
+        while (h.children.length > 8) h.removeChild(h.firstChild);
+      },
+      setMult(m) { $('hl-mult').textContent = m.toFixed(2) + 'x'; },
+      setOdds(hi, lo) {
+        $('hl-hi-m').textContent = hi.toFixed(2) + 'x';
+        $('hl-lo-m').textContent = lo.toFixed(2) + 'x';
+      },
+      onGuess(fn) { this.fn = fn; },
+      enableGuess(on) {
+        $('hl-hi').disabled = !on;
+        $('hl-lo').disabled = !on;
+        if (!on) this.fn = null;
       },
     },
   };
+
+  // Label shown on each game's main button when no round is running.
+  GAMES.forEach((g) => {
+    UI[g].idle = function () {
+      this.action.textContent = IDLE_LABEL[g] || 'Bet';
+      this.action.disabled = false;
+    };
+  });
 
   // ---------- round flow ----------
   const running = new Set();
@@ -341,19 +466,28 @@
     if (window.confirm('Reset wallet to 1,000 virtual credits?')) Wallet.resetNow();
   }
 
-  // ---------- ticker (fictional wins) ----------
-  function buildTicker() {
-    const names = ['Mara', 'Viktor', 'Lena', 'Jonas', 'Kai', 'Sofia', 'Dmitri', 'Nia', 'Theo', 'Yuki'];
-    const items = [];
-    for (let i = 0; i < 14; i++) {
-      const n = names[(Math.random() * names.length) | 0];
-      const g = GAMES[(Math.random() * GAMES.length) | 0];
-      const m = (1.5 + Math.random() * 40).toFixed(2);
-      const w = fmt(10 * (1 + Math.random() * 900));
-      items.push(n + ' · ' + NAME[g] + ' · ' + m + 'x · +' + w);
+  // ---------- roulette wheel drawing ----------
+  function buildWheel() {
+    const order = Games.wheel.order;
+    const n = order.length;
+    const step = (2 * Math.PI) / n;
+    const cx = 100, cy = 100, ro = 98, ri = 60;
+    const pt = (r, a) => (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
+    const fills = { red: '#e5384b', black: '#161d24', green: '#00a63e' };
+    let svg = '<svg viewBox="0 0 200 200" aria-hidden="true">';
+    for (let i = 0; i < n; i++) {
+      const a0 = i * step - Math.PI / 2;
+      const a1 = (i + 1) * step - Math.PI / 2;
+      const color = Games.wheel.color(order[i]);
+      svg += '<path d="M' + pt(ro, a0) + ' A' + ro + ' ' + ro + ' 0 0 1 ' + pt(ro, a1) +
+        ' L' + pt(ri, a1) + ' A' + ri + ' ' + ri + ' 0 0 0 ' + pt(ri, a0) + ' Z" fill="' + fills[color] + '" stroke="#0b1720" stroke-width=".6"/>';
+      const deg = ((i + 0.5) * 360) / n;
+      svg += '<text x="100" y="22" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="9" fill="#fff" transform="rotate(' + deg.toFixed(2) + ' 100 100)">' + order[i] + '</text>';
     }
-    const txt = items.join('      ');
-    $('ticker').textContent = txt + '      ' + txt;
+    svg += '<circle cx="100" cy="100" r="98" fill="none" stroke="#c9a24a" stroke-width="3"/>' +
+      '<circle cx="100" cy="100" r="56" fill="#1a2f3d" stroke="#c9a24a" stroke-width="2.5"/>' +
+      '<circle cx="100" cy="100" r="14" fill="#ffc83d"/></svg>';
+    $('rl-wheel').innerHTML = svg;
   }
 
   // ---------- navigation ----------
@@ -393,7 +527,8 @@
   // ---------- init ----------
   function init() {
     document.documentElement.classList.toggle('native', Native.isNative);
-    buildTicker();
+    buildTiles();
+    buildWins();
 
     GAMES.forEach((g) => {
       mountBet(g);
@@ -401,9 +536,9 @@
     });
 
     // Plinko board
-    UI.plinko.buildPlinko(UI.plinko.rows(), window.Games.tables[UI.plinko.rows()]);
+    UI.plinko.buildPlinko(UI.plinko.rows(), Games.tables[UI.plinko.rows()]);
     $('pl-rows').addEventListener('change', () => {
-      UI.plinko.buildPlinko(UI.plinko.rows(), window.Games.tables[UI.plinko.rows()]);
+      UI.plinko.buildPlinko(UI.plinko.rows(), Games.tables[UI.plinko.rows()]);
     });
 
     // Mines
@@ -412,27 +547,44 @@
     $('mn-count').addEventListener('change', mineLeft);
     mineLeft();
 
-    // Dice preview
+    // Dice: mode toggle, target slider and the win-zone bar
     const EDGE_PREVIEW = 0.99;
-    const previewDice = () => {
+    const renderDice = () => {
       const t = UI.dice.target();
-      const p = (UI.dice.isUnder() ? t : 100 - t) / 100;
+      const under = UI.dice.isUnder();
+      const p = (under ? t : 100 - t) / 100;
+      const fill = $('dc-fill');
+      fill.style.left = under ? '0%' : t + '%';
+      fill.style.width = (under ? t : 100 - t) + '%';
       $('dc-target-val').textContent = t;
       $('dc-info').textContent = 'Win chance ' + (p * 100).toFixed(0) + '% · pays ' + (EDGE_PREVIEW / p).toFixed(2) + 'x';
     };
-    $('dc-target').addEventListener('input', previewDice);
-    $('dc-mode').addEventListener('change', previewDice);
-    previewDice();
+    bindSeg($('dc-mode'), renderDice);
+    $('dc-target').addEventListener('input', renderDice);
+    renderDice();
+
+    // Coin flip / roulette pickers
+    bindSeg($('cf-pick'));
+    bindSeg($('rl-bets'));
+
+    // Roulette wheel and slot reels
+    buildWheel();
+    ['cherry', 'lemon', 'bell'].forEach((s, i) => UI.slots.reelShow(i, s));
+
+    // Hi-Lo placeholder card and guess buttons
+    $('hl-card').innerHTML = '<span class="rk">?</span>';
+    $('hl-hi').onclick = () => { if (UI.hilo.fn) UI.hilo.fn(true); };
+    $('hl-lo').onclick = () => { if (UI.hilo.fn) UI.hilo.fn(false); };
 
     // Settings: speed
     const renderSpeed = () => {
-      const cur = window.Prefs.speed();
+      const cur = Prefs.speed();
       document.querySelectorAll('#speedSeg [data-speed]').forEach((b) => b.classList.toggle('on', b.dataset.speed === cur));
     };
     $('speedSeg').addEventListener('click', (e) => {
       const b = e.target.closest('[data-speed]');
       if (!b) return;
-      window.Prefs.setSpeed(b.dataset.speed);
+      Prefs.setSpeed(b.dataset.speed);
       renderSpeed();
     });
     renderSpeed();

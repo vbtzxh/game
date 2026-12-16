@@ -5,13 +5,13 @@ enum AppPage: String, CaseIterable, Identifiable {
     // Tab roots
     case home, games, vip, settings
     // Pushed from the Games tab
-    case chicken, plinko, mines, dice, limbo
+    case chicken, plinko, mines, dice, limbo, coinflip, roulette, slots, hilo
 
     var id: String { rawValue }
 
     var isGame: Bool {
         switch self {
-        case .chicken, .plinko, .mines, .dice, .limbo: return true
+        case .chicken, .plinko, .mines, .dice, .limbo, .coinflip, .roulette, .slots, .hilo: return true
         default: return false
         }
     }
@@ -21,7 +21,7 @@ enum AppPage: String, CaseIterable, Identifiable {
         case .home: return .home
         case .vip: return .vip
         case .settings: return .settings
-        case .games, .chicken, .plinko, .mines, .dice, .limbo: return .games
+        case .games, .chicken, .plinko, .mines, .dice, .limbo, .coinflip, .roulette, .slots, .hilo: return .games
         }
     }
 }

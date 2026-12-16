@@ -248,23 +248,32 @@
 
   // ---------- coin market ----------
   function buildMarket() {
-    const BASE = 0.10, N = 60;
-    const step = (p) => clamp(p + (BASE - p) * 0.06 + (Math.random() - 0.5) * 0.0045, 0.08, 0.12);
+    const MIN = 0.001, MAX = 1, N = 60;
+    // Small ticks most seconds, with occasional shocks so the tape jumps like a real market.
+    const step = (p) => {
+      const noise = (Math.random() - 0.5) * p * 0.02;
+      const drift = p * 0.0008;
+      const shock = Math.random() < 0.05
+        ? (Math.random() < 0.55 ? 1 : -1) * p * (0.10 + Math.random() * 0.40)
+        : 0;
+      return clamp(p + noise + drift + shock, MIN, MAX);
+    };
     const pts = [BASE];
     while (pts.length < N) pts.push(step(pts[pts.length - 1]));
     const open = pts[0];
     const draw = () => {
-      const hi = Math.max(...pts), lo = Math.min(...pts), span = Math.max(hi - lo, 0.002);
+      const hi = Math.max(...pts), lo = Math.min(...pts), span = Math.max(hi - lo, 0.00002);
+      const dp = (v) => v.toFixed(v < 0.01 ? 5 : 3);
       const xy = pts.map((v, i) => (i / (N - 1) * 300).toFixed(1) + ' ' + (82 - (v - lo) / span * 74).toFixed(1));
       const line = 'M' + xy.join(' L');
       const last = pts[N - 1], up = last >= open;
       $('mkLine').setAttribute('d', line);
       $('mkArea').setAttribute('d', line + ' L300 90 L0 90Z');
       $('market').classList.toggle('down', !up);
-      $('mkPrice').textContent = '€' + last.toFixed(3);
+      $('mkPrice').textContent = '€' + dp(last);
       $('mkChg').textContent = (up ? '+' : '') + ((last / open - 1) * 100).toFixed(2) + '%';
-      $('mkHi').textContent = 'High ' + hi.toFixed(3);
-      $('mkLo').textContent = 'Low ' + lo.toFixed(3);
+      $('mkHi').textContent = 'High ' + dp(hi);
+      $('mkLo').textContent = 'Low ' + dp(lo);
     };
     draw();
     setInterval(() => {

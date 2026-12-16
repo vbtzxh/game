@@ -399,7 +399,6 @@ button:active:not(:disabled) { opacity: .75; }
 main { padding-bottom: 96px; }
 .native .dock { display: none; }
 .native main { padding-bottom: 110px; }
-.native .back { display: none; }
 .native .gh { margin-left: 0; }
 .native .toast { bottom: 110px; }
 

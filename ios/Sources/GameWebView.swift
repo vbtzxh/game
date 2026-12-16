@@ -28,9 +28,13 @@ struct GameWebView: UIViewRepresentable {
         config.allowsInlineMediaPlayback = true
 
         let web = WKWebView(frame: .zero, configuration: config)
-        web.isOpaque = false
-        web.backgroundColor = .black
-        web.scrollView.backgroundColor = .black
+        // Fill the whole screen: the page handles safe areas itself via env(safe-area-inset-*).
+        let pageColor = UIColor(red: 11 / 255, green: 23 / 255, blue: 32 / 255, alpha: 1)   // #0B1720
+        web.isOpaque = true
+        web.backgroundColor = pageColor
+        web.underPageBackgroundColor = pageColor
+        web.scrollView.backgroundColor = pageColor
+        web.scrollView.contentInsetAdjustmentBehavior = .never
         web.allowsBackForwardNavigationGestures = false
 
         // No pinch-zoom anywhere in the app.

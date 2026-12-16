@@ -9,31 +9,36 @@ struct ContentView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
+            Color(hex: "#0B1720").ignoresSafeArea()
+
             TabView(selection: $store.tab) {
                 Tab("Home", systemImage: "house.fill", value: AppTab.home) {
                     GameWebView(page: .home, store: store)
-                        .ignoresSafeArea(.container, edges: .bottom)
+                        .ignoresSafeArea()
                 }
 
                 Tab("Games", systemImage: "gamecontroller.fill", value: AppTab.games) {
                     NavigationStack(path: $store.gamePath) {
                         GameWebView(page: .games, store: store)
+                            .ignoresSafeArea()
                             .toolbar(.hidden, for: .navigationBar)
                             .navigationDestination(for: AppPage.self) { page in
+                                // The page draws its own back button, so no native bar (it left a band).
                                 GameWebView(page: page, store: store)
-                                    .navigationBarTitleDisplayMode(.inline)
+                                    .ignoresSafeArea()
+                                    .toolbar(.hidden, for: .navigationBar)
                             }
                     }
                 }
 
                 Tab("VIP", systemImage: "crown.fill", value: AppTab.vip) {
                     GameWebView(page: .vip, store: store)
-                        .ignoresSafeArea(.container, edges: .bottom)
+                        .ignoresSafeArea()
                 }
 
                 Tab("Settings", systemImage: "gearshape.fill", value: AppTab.settings) {
                     GameWebView(page: .settings, store: store)
-                        .ignoresSafeArea(.container, edges: .bottom)
+                        .ignoresSafeArea()
                 }
             }
             .tint(Color(hex: store.accentHex))

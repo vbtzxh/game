@@ -148,6 +148,73 @@
     ),
   };
 
+
+  // ---- v3 redraws: chicken, coin (heads/tails), plinko ----
+  art.chicken = A(
+    '<defs>' + lg('cb', '#ffffff', '#d9e0ea') + lg('cc', '#ff6b78', '#cf2540') + lg('cw', '#f3f6fa', '#c3cddb') + lg('cl', '#ffc24a', '#e8870f') + '</defs>' +
+    shadow(31, 60.5, 19, 2.6) +
+    '<path d="M12 30c-6-1-10-6-10-12 6-1 11 3 13 9z" fill="#c9d2e0"/><path d="M13 35c-7 1-12-3-13-8 6-2 11 1 14 5z" fill="#dde3ee"/><path d="M14 24c-4-3-6-8-4-12 5 1 9 5 9 10z" fill="#e9eef5"/>' +
+    '<path d="M26 49v9.5M35 49v9.5" stroke="' + f('cl') + '" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<path d="M21.5 59.5h8M30.5 59.5h8" stroke="#e8870f" stroke-width="3" stroke-linecap="round"/>' +
+    '<ellipse cx="30" cy="38" rx="19" ry="15" fill="' + f('cb') + '"/>' +
+    '<ellipse cx="29" cy="45" rx="13" ry="6" fill="#cdd6e3" opacity=".55"/>' +
+    '<path d="M18 36c5-8 19-8 24 3-5 8-19 8-24-3z" fill="' + f('cw') + '" stroke="#b6c1d2" stroke-width=".8"/>' +
+    '<path d="M22 37c4-3.5 11-3.5 15 .5M23 40.5c3.5-2.4 9-2.4 12 .3" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="46" cy="22" r="10.5" fill="' + f('cb') + '"/>' +
+    '<circle cx="39.5" cy="11.5" r="3.6" fill="' + f('cc') + '"/><circle cx="45.8" cy="9.2" r="4.1" fill="' + f('cc') + '"/><circle cx="52" cy="12.4" r="3.4" fill="' + f('cc') + '"/>' +
+    '<path d="M55.5 19.5 63 22.8 55.5 26z" fill="#ffb43a"/><path d="M55.5 23.8 62 24l-6.5 3z" fill="#e0861a"/>' +
+    '<path d="M54.4 27.6c2.4 1.2 2.8 5.4.4 7.4-2.6-1.4-3.2-5.2-.4-7.4z" fill="' + f('cc') + '"/>' +
+    '<circle cx="42.8" cy="25.6" r="2.6" fill="#ffb0ba" opacity=".7"/>' +
+    '<circle cx="49" cy="20" r="2.7" fill="#1a2c38"/><circle cx="49.8" cy="19.1" r="1" fill="#fff"/>' +
+    '<path d="M44.6 15.5c2-1.3 4.6-1.2 6.4.2" stroke="#9aa6b8" stroke-width="1" fill="none" stroke-linecap="round"/>'
+  );
+
+  art.coinflip = A(
+    '<defs>' + rg('co', '#fff2b0', '#d98c06', 0.33, 0.25, 0.9) + lg('cs', '#fff6c8', '#e2a117') + lg('cr', '#ffe27a', '#b97806', 0, 0, 1, 1) + '</defs>' +
+    shadow(32, 61, 21, 2.4) +
+    '<circle cx="32" cy="31" r="27" fill="' + f('cr') + '"/>' +
+    '<circle cx="32" cy="31" r="24.4" fill="' + f('co') + '"/>' +
+    '<circle cx="32" cy="31" r="21" fill="none" stroke="#b97806" stroke-width="1.2" stroke-dasharray="1.2 1.8" opacity=".6"/>' +
+    '<circle cx="32" cy="31" r="17.6" fill="none" stroke="#fff3b8" stroke-width="1.2" opacity=".9"/>' +
+    '<path d="M21 38 19.5 24l7 5.2L32 20l5.5 9.2 7-5.2L43 38z" fill="' + f('cs') + '" stroke="#b97806" stroke-width="1" stroke-linejoin="round"/>' +
+    '<rect x="21" y="38.5" width="22" height="3.6" rx="1.4" fill="' + f('cs') + '" stroke="#b97806" stroke-width="1"/>' +
+    '<circle cx="19.5" cy="23.5" r="1.7" fill="#fff6c8" stroke="#b97806" stroke-width=".7"/><circle cx="32" cy="19.2" r="1.9" fill="#fff6c8" stroke="#b97806" stroke-width=".7"/><circle cx="44.5" cy="23.5" r="1.7" fill="#fff6c8" stroke="#b97806" stroke-width=".7"/>' +
+    '<path d="M12 20A22 22 0 0 1 24 9" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" fill="none"/>'
+  );
+
+  art.coinflipTails = A(
+    '<defs>' + rg('tc', '#f4f7fb', '#98a8ba', 0.33, 0.25, 0.9) + lg('tr', '#e9eff6', '#7a8ca0', 0, 0, 1, 1) + '</defs>' +
+    '<circle cx="32" cy="32" r="30" fill="' + f('tr') + '"/>' +
+    '<circle cx="32" cy="32" r="27.4" fill="' + f('tc') + '"/>' +
+    '<circle cx="32" cy="32" r="24" fill="none" stroke="#6c7e92" stroke-width="1.2" stroke-dasharray="1.2 1.8" opacity=".7"/>' +
+    '<circle cx="32" cy="32" r="20.6" fill="none" stroke="#fff" stroke-width="1.2" opacity=".9"/>' +
+    '<g fill="#5f7388"><circle cx="32" cy="25" r="5.2"/><circle cx="25" cy="32" r="5.2"/><circle cx="39" cy="32" r="5.2"/><circle cx="32" cy="39" r="5.2"/></g>' +
+    '<circle cx="32" cy="32" r="3.6" fill="#e4ebf3"/><path d="M32 39c0 5-1 8-4 11" stroke="#5f7388" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+    '<path d="M14 22A21 21 0 0 1 26 12" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round" fill="none"/>'
+  );
+
+  art.plinko = A(
+    '<defs>' + rg('pb', '#fff7c4', '#e9970a', 0.35, 0.3, 0.8) + lg('pf', '#ffffff', '#cdd8e4') + lg('b1', '#ff6a79', '#c9233a') + lg('b2', '#ffd45c', '#e39a0e') + lg('b3', '#38e86a', '#0e9a3a') + '</defs>' +
+    '<path d="M32 2c-2 5 3 7 .5 11" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="1.5 3" stroke-linecap="round" fill="none"/>' +
+    '<g fill="' + f('pf') + '"><circle cx="32" cy="26" r="2.6"/><circle cx="22" cy="18" r="2.6"/><circle cx="42" cy="18" r="2.6"/>' +
+    '<circle cx="12" cy="26" r="2.6"/><circle cx="52" cy="26" r="2.6"/><circle cx="22" cy="34" r="2.6"/><circle cx="42" cy="34" r="2.6"/><circle cx="32" cy="42" r="2.6"/><circle cx="12" cy="42" r="2.6"/><circle cx="52" cy="42" r="2.6"/></g>' +
+    '<g fill="#000" opacity=".25"><circle cx="32.6" cy="27" r="2.6"/><circle cx="22.6" cy="19" r="2.6"/><circle cx="42.6" cy="19" r="2.6"/></g>' +
+    '<circle cx="32" cy="12" r="6.2" fill="#000" opacity=".25" transform="translate(1.2 1.6)"/>' +
+    '<circle cx="32" cy="12" r="6.2" fill="' + f('pb') + '"/><circle cx="29.8" cy="9.8" r="2" fill="#fff" opacity=".9"/>' +
+    '<rect x="2" y="50" width="11" height="10" rx="3.4" fill="' + f('b1') + '"/><rect x="14.4" y="50" width="11" height="10" rx="3.4" fill="' + f('b2') + '"/>' +
+    '<rect x="26.8" y="50" width="10.4" height="10" rx="3.4" fill="' + f('b3') + '"/><rect x="38.6" y="50" width="11" height="10" rx="3.4" fill="' + f('b2') + '"/><rect x="51" y="50" width="11" height="10" rx="3.4" fill="' + f('b1') + '"/>' +
+    '<g fill="#fff" opacity=".35"><rect x="3.5" y="51.4" width="8" height="2.4" rx="1.2"/><rect x="15.9" y="51.4" width="8" height="2.4" rx="1.2"/><rect x="28.2" y="51.4" width="7.6" height="2.4" rx="1.2"/><rect x="40.1" y="51.4" width="8" height="2.4" rx="1.2"/><rect x="52.5" y="51.4" width="8" height="2.4" rx="1.2"/></g>'
+  );
+
+  art.car = A(
+    '<defs>' + lg('k', '#ff6a79', '#b81e35', 0, 0, 1, 0) + '</defs>' +
+    '<rect x="14" y="3" width="36" height="58" rx="13" fill="#000" opacity=".3" transform="translate(2 3)"/>' +
+    '<rect x="14" y="3" width="36" height="58" rx="13" fill="' + f('k') + '"/>' +
+    '<rect x="18" y="14" width="28" height="12" rx="4" fill="#1b2a36"/><rect x="18" y="38" width="28" height="10" rx="4" fill="#1b2a36"/>' +
+    '<rect x="18" y="26" width="28" height="12" rx="3" fill="#e0344b"/><path d="M22 6.5h6M36 6.5h6" stroke="#fff6c2" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M22 57.5h6M36 57.5h6" stroke="#ffb3bb" stroke-width="2.4" stroke-linecap="round"/>'
+  );
+
   const ui = {
     home: U('<path d="M3.5 11 12 4l8.5 7"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/>'),
     grid: U('<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>'),

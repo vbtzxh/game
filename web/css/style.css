@@ -243,19 +243,24 @@ button:active:not(:disabled) { transform: scale(.97); }
 
 /* ---------- chicken ---------- */
 .road {
-  position: relative;
-  height: 80px;
-  border-radius: 12px;
-  overflow: hidden;
-  background:
-    linear-gradient(#3a4a55 0 0) top 0 left 0 / 100% 3px no-repeat,
-    linear-gradient(#3a4a55 0 0) bottom 0 left 0 / 100% 3px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 22px, #e8eff433 22px 40px) center / 100% 3px no-repeat,
-    #16242e;
+  position: relative; height: 150px; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(90deg, #2b8f4e 0 7%, #2a3641 7%);
+  box-shadow: inset 0 0 0 1px var(--line2);
 }
-.chicken { position: absolute; bottom: 8px; left: 0; width: 52px; height: 52px; transition: left .1s linear, transform .2s; }
-.road[data-state=hit] .chicken { transform: rotate(90deg); filter: grayscale(.6) brightness(.8); }
-.road[data-state=safe] .chicken { filter: drop-shadow(0 0 6px var(--accent)); }
+.lane-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px dashed rgba(255, 255, 255, .28); }
+.curb { position: absolute; left: 7%; top: 0; bottom: 0; width: 4px; background: repeating-linear-gradient(#fff 0 10px, #e5384b 10px 20px); opacity: .85; }
+.car { position: absolute; top: -70px; width: 30px; height: 44px; animation: drive 1.5s linear infinite; animation-play-state: paused; }
+.car.c1 { left: 21%; animation-duration: 1.3s; }
+.car.c2 { left: 47%; animation-duration: 1.8s; animation-delay: -.7s; filter: hue-rotate(200deg); }
+.car.c3 { left: 72%; animation-duration: 1.1s; animation-delay: -.4s; filter: hue-rotate(80deg); }
+@keyframes drive { to { transform: translateY(240px); } }
+.road[data-state=run] .car, .road[data-state=safe] .car { animation-play-state: running; }
+.chicken { position: absolute; bottom: 36px; left: 0; width: 56px; height: 56px; z-index: 2; transition: left .1s linear, transform .2s; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .4)); }
+.road[data-state=run] .chicken { animation: hop .32s ease-in-out infinite alternate; }
+@keyframes hop { to { margin-bottom: 8px; } }
+.road[data-state=hit] .chicken { transform: rotate(90deg); filter: grayscale(.7) brightness(.8); }
+.road[data-state=hit]::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(255, 90, 106, .35), transparent 65%); }
+.road[data-state=safe] .chicken { filter: drop-shadow(0 0 10px var(--accent)); }
 
 /* ---------- plinko ---------- */
 .board { position: relative; height: 290px; background: var(--field); border-radius: 12px; overflow: hidden; }
@@ -405,3 +410,14 @@ footer.fine { text-align: center; font-size: 12px; color: var(--muted); margin: 
 .stat-grid > div { background: rgba(255, 255, 255, .04); border-radius: 14px; padding: 12px 14px; }
 [data-page="settings"] .panel:nth-of-type(2) .row-toggle { padding: 12px 0; border-bottom: 1px solid var(--line); }
 [data-page="settings"] .panel:nth-of-type(2) .row-toggle:last-child { border-bottom: 0; }
+
+/* ---------- v3: light polish ---------- */
+.balance, .betchip { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+.bal-num { background: linear-gradient(180deg, #fff, #cfe1ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stage::before { content: ""; display: block; height: 3px; margin: -18px -16px 4px; border-radius: 22px 22px 0 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 70%, transparent), transparent); }
+.quick button:active { background: rgba(255, 255, 255, .14); }
+.tile-card .art::before { content: ""; position: absolute; inset: 0; z-index: 0; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .04) 0 2px, transparent 2px 14px); }
+.face.tails svg, .face.heads svg { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); }
+.face.tails { background: none; border: 0; }
+.ball { background: radial-gradient(circle at 35% 30%, #fff7c4, #e9970a); box-shadow: 0 3px 6px rgba(0, 0, 0, .5); }
+.peg { background: radial-gradient(circle at 35% 30%, #fff, #9fb2c2); }

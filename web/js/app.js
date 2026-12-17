@@ -267,18 +267,23 @@
       const xy = pts.map((v, i) => (i / (N - 1) * 300).toFixed(1) + ' ' + (82 - (v - lo) / span * 74).toFixed(1));
       const line = 'M' + xy.join(' L');
       const last = pts[N - 1], up = last >= open;
-      $('mkLine').setAttribute('d', line);
-      $('mkArea').setAttribute('d', line + ' L300 90 L0 90Z');
-      $('market').classList.toggle('down', !up);
-      $('mkPrice').textContent = '€' + dp(last);
+      const paint = (prefix, box) => {
+        const q = (id) => $(prefix + id);
+        q('Line').setAttribute('d', line);
+        q('Area').setAttribute('d', line + ' L300 90 L0 90Z');
+        $(box).classList.toggle('down', !up);
+        q('Price').textContent = '€' + dp(last);
+        q('Chg').textContent = (up ? '+' : '') + ((last / open - 1) * 100).toFixed(2) + '%';
+        q('Hi').textContent = 'High ' + dp(hi);
+        q('Lo').textContent = 'Low ' + dp(lo);
+      };
+      paint('mk', 'market');
+      paint('wdMk', 'wdMarket');
       lsSet('ls.px', String(last));
-      $('mkChg').textContent = (up ? '+' : '') + ((last / open - 1) * 100).toFixed(2) + '%';
-      $('mkHi').textContent = 'High ' + dp(hi);
-      $('mkLo').textContent = 'Low ' + dp(lo);
     };
     draw();
     setInterval(() => {
-      if (document.hidden || currentPage() !== 'home') return;
+      if (document.hidden || (currentPage() !== 'home' && currentPage() !== 'withdraw')) return;
       pts.push(step(pts[pts.length - 1]));
       pts.shift();
       draw();

@@ -310,26 +310,57 @@
   }
 
   // ---------- fake gift cards (original designs, fictional brands, clearly marked fake) ----------
+  // Card size matches a real plastic card (85.6 x 54 mm, ratio 1.586). All brands are invented.
   const GIFTS = [
-    { id: 'shop', name: 'Shopnest', face: 10, price: 250, c1: '#ff9a3d', c2: '#c2410c' },
-    { id: 'stream', name: 'Streamly', face: 15, price: 400, c1: '#7c5cff', c2: '#2a1a8a' },
-    { id: 'game', name: 'Playhub', face: 25, price: 700, c1: '#19c37d', c2: '#0b5d46' },
-    { id: 'food', name: 'Foodly', face: 30, price: 900, c1: '#ff5a7a', c2: '#8a1a3a' },
-    { id: 'music', name: 'Tunebox', face: 50, price: 1500, c1: '#22b8e8', c2: '#0b4a7a' },
-    { id: 'travel', name: 'Wanderly', face: 100, price: 3000, c1: '#f4b21c', c2: '#7a4a08' },
+    { id: 'shop', name: 'Rivermart', face: 10, price: 250, c1: '#ffb347', c2: '#c2410c', glyph: 'bag' },
+    { id: 'console', name: 'Nexbox', face: 25, price: 600, c1: '#34d17a', c2: '#064e3b', glyph: 'pad' },
+    { id: 'burger', name: 'Burger Nova', face: 15, price: 400, c1: '#ff5a5f', c2: '#9b1c2e', glyph: 'burger' },
+    { id: 'stream', name: 'Streamly', face: 20, price: 500, c1: '#8b6bff', c2: '#2a1a8a', glyph: 'play' },
+    { id: 'music', name: 'Tunebox', face: 50, price: 1200, c1: '#2bc4f0', c2: '#0b3d75', glyph: 'note' },
+    { id: 'coffee', name: 'Sip & Co', face: 10, price: 250, c1: '#c08a5a', c2: '#3d2314', glyph: 'cup' },
+    { id: 'apps', name: 'Pixelstore', face: 30, price: 800, c1: '#2a2f45', c2: '#0a0c18', glyph: 'gem' },
+    { id: 'travel', name: 'Wanderly', face: 100, price: 3000, c1: '#f7c948', c2: '#8a4b08', glyph: 'plane' },
   ];
+  const GLYPHS = {
+    bag: '<path d="M-9-4h18l-2 15h-14z" fill="#fff"/><path d="M-4-4v-3a4 4 0 0 1 8 0v3" stroke="#fff" stroke-width="2.4" fill="none"/>',
+    pad: '<path d="M-11 2a6 6 0 0 1 6-7h10a6 6 0 0 1 6 7l-2 6a3 3 0 0 1-5 0l-1-2h-6l-1 2a3 3 0 0 1-5 0z" fill="#fff"/><circle cx="-5" cy="0" r="1.8" fill="#0003"/><circle cx="6" cy="1" r="1.8" fill="#0003"/>',
+    burger: '<path d="M-11-1a11 8 0 0 1 22 0z" fill="#fff"/><rect x="-11" y="1" width="22" height="3" rx="1.5" fill="#fff" opacity=".7"/><path d="M-11 6h22a0 0 0 0 1 0 0 5 4 0 0 1-5 4h-12a5 4 0 0 1-5-4z" fill="#fff"/>',
+    play: '<rect x="-12" y="-8" width="24" height="16" rx="5" fill="#fff"/><path d="M-3-4l7 4-7 4z" fill="#0004"/>',
+    note: '<path d="M-3-9l10-3v14" stroke="#fff" stroke-width="2.6" fill="none"/><circle cx="-5" cy="6" r="4" fill="#fff"/><circle cx="5" cy="3" r="4" fill="#fff"/>',
+    cup: '<path d="M-9-4h16l-2 13h-12z" fill="#fff"/><path d="M7-1h3a3 3 0 0 1 0 7h-4" stroke="#fff" stroke-width="2" fill="none"/><path d="M-5-8q2-3 0-5M0-8q2-3 0-5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>',
+    gem: '<path d="M-10-3l5-6h10l5 6-10 13z" fill="#fff"/><path d="M-10-3h20M-3-3l3 13 3-13" stroke="#0003" stroke-width="1" fill="none"/>',
+    plane: '<path d="M-12 4l24-11-4 14-8-3-3 6-2-7z" fill="#fff"/>',
+  };
   let gcUid = 0;
   function giftSvg(g) {
     const u = 'gc' + (++gcUid);
-    return '<svg viewBox="0 0 160 100" aria-hidden="true"><defs><linearGradient id="' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + g.c1 + '"/><stop offset="1" stop-color="' + g.c2 + '"/></linearGradient></defs>' +
-      '<rect width="160" height="100" rx="10" fill="url(#' + u + ')"/>' +
-      '<circle cx="138" cy="18" r="40" fill="#fff" opacity=".1"/><circle cx="120" cy="92" r="30" fill="#fff" opacity=".08"/>' +
-      '<circle cx="22" cy="24" r="9" fill="#fff" opacity=".9"/><path d="M17 24l4 4 7-8" stroke="' + g.c2 + '" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<text x="38" y="29" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="15" fill="#fff">' + g.name + '</text>' +
-      '<text x="14" y="62" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" font-size="22" fill="#fff">' + g.face + ' credit</text>' +
-      '<text x="14" y="75" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="8" fill="#fff" opacity=".8">GIFT CARD</text>' +
-      '<rect x="0" y="82" width="160" height="18" fill="#d6101f"/>' +
-      '<text x="80" y="94" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="9" fill="#fff" letter-spacing="1">FAKE - EDUCATIONAL ONLY</text></svg>';
+    // Deterministic pseudo barcode so each card keeps the same bars.
+    let seed = g.price * 7 + g.face, bars = '';
+    for (let x = 206, i = 0; x < 300; i++) {
+      seed = (seed * 9301 + 49297) % 233280;
+      const w = 1 + (seed % 3);
+      if (i % 2 === 0) bars += '<rect x="' + x + '" y="124" width="' + w + '" height="38" fill="#111"/>';
+      x += w + 1;
+    }
+    const F = 'font-family="-apple-system,Helvetica,Arial,sans-serif"';
+    return '<svg viewBox="0 0 320 202" aria-hidden="true"><defs>' +
+      '<linearGradient id="' + u + 'a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + g.c1 + '"/><stop offset="1" stop-color="' + g.c2 + '"/></linearGradient>' +
+      '<linearGradient id="' + u + 'b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '<clipPath id="' + u + 'c"><rect width="320" height="202" rx="16"/></clipPath></defs>' +
+      '<g clip-path="url(#' + u + 'c)">' +
+      '<rect width="320" height="202" fill="url(#' + u + 'a)"/>' +
+      '<circle cx="290" cy="30" r="110" fill="#fff" opacity=".08"/><circle cx="250" cy="170" r="80" fill="#fff" opacity=".07"/>' +
+      '<path d="M-20 140L120-20h40L20 140z" fill="#fff" opacity=".07"/>' +
+      '<path d="M0 0h320v202H0z" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>' +
+      '<g transform="translate(36 40) scale(1.35)">' + GLYPHS[g.glyph] + '</g>' +
+      '<text x="66" y="48" ' + F + ' font-weight="800" font-size="22" fill="#fff" letter-spacing="-.3">' + g.name + '</text>' +
+      '<text x="24" y="98" ' + F + ' font-weight="700" font-size="11" fill="#fff" opacity=".8" letter-spacing="2">GIFT CARD</text>' +
+      '<text x="24" y="150" ' + F + ' font-weight="800" font-size="46" fill="#fff" letter-spacing="-1.5">' + g.face + '</text>' +
+      '<text x="24" y="166" ' + F + ' font-weight="600" font-size="11" fill="#fff" opacity=".85">credits</text>' +
+      '<rect x="200" y="118" width="106" height="50" rx="6" fill="#fff"/>' + bars +
+      '<rect x="0" y="0" width="320" height="202" fill="url(#' + u + 'b)" transform="skewX(-20) translate(40 0)" opacity=".6"/>' +
+      '<rect x="0" y="176" width="320" height="26" fill="#d6101f"/>' +
+      '<text x="160" y="193" text-anchor="middle" ' + F + ' font-weight="800" font-size="12" fill="#fff" letter-spacing="1.6">FAKE - EDUCATIONAL ONLY</text></g></svg>';
   }
 
   function randomCode() {

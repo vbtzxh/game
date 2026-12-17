@@ -7,13 +7,13 @@ enum AppPage: String, CaseIterable, Identifiable {
     // Pushed from the Withdraw tab
     case gift
     // Pushed from the Games tab
-    case chicken, plinko, mines, dice, limbo, coinflip, roulette, slots, hilo
+    case chicken, plinko, mines, dice, limbo, coinflip, roulette, slots, hilo, blackjack, keno, fortune
 
     var id: String { rawValue }
 
     var isGame: Bool {
         switch self {
-        case .chicken, .plinko, .mines, .dice, .limbo, .coinflip, .roulette, .slots, .hilo: return true
+        case .chicken, .plinko, .mines, .dice, .limbo, .coinflip, .roulette, .slots, .hilo, .blackjack, .keno, .fortune: return true
         default: return false
         }
     }
@@ -24,7 +24,7 @@ enum AppPage: String, CaseIterable, Identifiable {
         case .withdraw, .gift: return .withdraw
         case .vip: return .vip
         case .settings: return .settings
-        case .games, .chicken, .plinko, .mines, .dice, .limbo, .coinflip, .roulette, .slots, .hilo: return .games
+        case .games, .chicken, .plinko, .mines, .dice, .limbo, .coinflip, .roulette, .slots, .hilo, .blackjack, .keno, .fortune: return .games
         }
     }
 }

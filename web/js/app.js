@@ -14,6 +14,9 @@
     { id: 'roulette', name: 'Roulette', tag: 'Single zero', cat: 'casino' },
     { id: 'coinflip', name: 'Coin Flip', tag: 'Heads or tails', cat: 'casino' },
     { id: 'hilo', name: 'Hi-Lo', tag: 'Higher or lower', cat: 'casino' },
+    { id: 'blackjack', name: 'Blackjack', tag: 'Beat the dealer', cat: 'casino' },
+    { id: 'keno', name: 'Keno', tag: 'Pick your numbers', cat: 'casino' },
+    { id: 'fortune', name: 'Lucky Wheel', tag: 'Spin to win', cat: 'originals' },
   ];
   const DAILY_AMOUNT = 500;
   const DAY_MS = 24 * 3600 * 1000;
@@ -23,7 +26,7 @@
   const PAGES = ['home', 'games', 'withdraw', 'gift', 'vip', 'settings'].concat(GAMES);
   const CONCURRENT = { plinko: true };   // rapid-fire games: overlapping rounds allowed
   const DEFAULT_ACCENT = '#00e701';
-  const IDLE_LABEL = { coinflip: 'Flip', roulette: 'Spin', slots: 'Spin' };
+  const IDLE_LABEL = { coinflip: 'Flip', roulette: 'Spin', slots: 'Spin', blackjack: 'Deal', keno: 'Draw', fortune: 'Spin' };
 
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -618,6 +621,77 @@
         if (!on) this.fn = null;
       },
     },
+
+    blackjack: {
+      action: $('bj-btn'),
+      fn: null,
+      render(P, D, hide, pt, dt, msg) {
+        const card = (c, back) => back ? '<span class="pc back"></span>' :
+          '<span class="pc' + (isRedSuit(c.s) ? ' red' : '') + '"><b>' + rankLabel(c.r) + '</b>' + Icons.suit[c.s] + '</span>';
+        $('bj-player').innerHTML = P.map((c) => card(c)).join('');
+        $('bj-dealer').innerHTML = D.map((c, i) => card(c, hide && i === 1)).join('');
+        $('bj-pt').textContent = pt;
+        $('bj-dt').textContent = dt === null ? '' : dt;
+        $('bj-msg').textContent = msg || '';
+      },
+      onAct(fn) { this.fn = fn; },
+      enableAct(on) {
+        $('bj-hit').disabled = !on;
+        $('bj-stand').disabled = !on;
+        if (!on) this.fn = null;
+      },
+    },
+
+    keno: {
+      action: $('kn-btn'),
+      sel: new Set(),
+      busy: false,
+      precheck() { return this.sel.size ? '' : 'Pick at least one number'; },
+      picks() { return [...this.sel].sort((a, b) => a - b); },
+      setBusy(on) { this.busy = on; },
+      reset() { [...$('kn-grid').children].forEach((b) => b.classList.remove('drawn', 'hit')); },
+      reveal(n, hit, hits) {
+        $('kn-grid').children[n - 1].classList.add(hit ? 'hit' : 'drawn');
+        this.renderPay(hits);
+      },
+      renderPay(hits) {
+        const k = this.sel.size;
+        $('kn-info').textContent = k ? k + ' picked' + (hits === undefined ? '' : ' · ' + hits + ' hit') : 'Pick 1 to 10 numbers';
+        const t = k ? Games.kenoPay(k) : [];
+        $('kn-pay').innerHTML = t.map((m, h) => m > 0 ? '<span' + (h === hits ? ' class="on"' : '') + '>' + h + ' = ' + m + 'x</span>' : '').join('');
+      },
+    },
+
+    fortune: {
+      action: $('fw-btn'),
+      _deg: 0,
+      risk() { return chosen($('fw-risk'), 'risk'); },
+      build() {
+        const segs = Games.wheelSegs[this.risk()];
+        const n = segs.length, step = (2 * Math.PI) / n, cx = 100, cy = 100, R = 96;
+        const pt = (r, a) => (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
+        const col = (m) => m === 0 ? '#27394a' : m < 1 ? '#7a5a2a' : m < 2 ? '#2e6fb5' : m < 4 ? '#1fa85a' : '#e0a21a';
+        let svg = '<g>';
+        segs.forEach((m, i) => {
+          const a0 = i * step - Math.PI / 2, a1 = (i + 1) * step - Math.PI / 2;
+          svg += '<path d="M100 100 L' + pt(R, a0) + ' A' + R + ' ' + R + ' 0 0 1 ' + pt(R, a1) + 'Z" fill="' + col(m) + '" stroke="#0b1720" stroke-width="1.2"/>' +
+            '<text x="100" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="15" fill="#fff" transform="rotate(' + ((i + 0.5) * 360 / n).toFixed(1) + ' 100 100)">' + (m === 0 ? '0' : m + 'x') + '</text>';
+        });
+        svg += '<circle cx="100" cy="100" r="96" fill="none" stroke="#ffe27a" stroke-width="3"/><circle cx="100" cy="100" r="16" fill="#12222d" stroke="#ffe27a" stroke-width="3"/></g>';
+        $('fw-wheel').innerHTML = svg;
+      },
+      spin(idx) {
+        const n = Games.wheelSegs[this.risk()].length, seg = 360 / n;
+        const want = 360 - (idx * seg + seg / 2);
+        const delta = (((want - (this._deg % 360)) % 360) + 360) % 360;
+        this._deg += 1440 + delta;
+        const w = $('fw-wheel');
+        w.style.transitionDuration = (4 * F()) + 's';
+        w.style.transform = 'rotate(' + this._deg + 'deg)';
+        $('fw-result').textContent = '\u00A0';
+        setTimeout(() => { $("fw-result").textContent = Games.wheelSegs[this.risk()][idx] + "x"; }, 3900 * F());
+      },
+    },
   };
 
   // Label shown on each game's main button when no round is running.
@@ -649,6 +723,8 @@
   async function play(g) {
     const concurrent = !!CONCURRENT[g];
     if (!concurrent && running.has(g)) { toast('Finish the current round first'); return; }
+    const pre = UI[g].precheck && UI[g].precheck();
+    if (pre) { toast(pre); return; }
     const bet = bets[g].value();
     const err = Wallet.check(bet);
     if (err) { toast(err); haptic('error'); return; }
@@ -802,6 +878,39 @@
     // Coin flip / roulette pickers
     bindSeg($('cf-pick'));
     bindSeg($('rl-bets'));
+
+    // Blackjack
+    $('bj-hit').onclick = () => { if (UI.blackjack.fn) UI.blackjack.fn('hit'); };
+    $('bj-stand').onclick = () => { if (UI.blackjack.fn) UI.blackjack.fn('stand'); };
+
+    // Keno
+    $('kn-grid').innerHTML = Array.from({ length: 40 }, (_, i) => '<button type="button">' + (i + 1) + '</button>').join('');
+    const kn = UI.keno;
+    const knPaint = () => [...$('kn-grid').children].forEach((b, i) => b.classList.toggle('sel', kn.sel.has(i + 1)));
+    $('kn-grid').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b || kn.busy) return;
+      const n = Number(b.textContent);
+      kn.reset();
+      if (kn.sel.has(n)) kn.sel.delete(n);
+      else if (kn.sel.size < 10) kn.sel.add(n);
+      knPaint();
+      kn.renderPay();
+    });
+    $('kn-auto').onclick = () => {
+      if (kn.busy) return;
+      kn.reset();
+      kn.sel.clear();
+      while (kn.sel.size < 5) kn.sel.add(1 + Math.floor(Math.random() * 40));
+      knPaint();
+      kn.renderPay();
+    };
+    $('kn-clear').onclick = () => { if (kn.busy) return; kn.reset(); kn.sel.clear(); knPaint(); kn.renderPay(); };
+    kn.renderPay();
+
+    // Lucky Wheel
+    UI.fortune.build();
+    bindSeg($('fw-risk'), () => UI.fortune.build());
 
     // Roulette wheel and slot reels
     buildWheel();

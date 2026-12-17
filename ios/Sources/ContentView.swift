@@ -91,6 +91,7 @@ struct PageScreen: View {
         case .coinflip: return "Coin Flip"
         case .hilo: return "Hi-Lo"
         case .gift: return "Gift card"
+        case .fortune: return "Lucky Wheel"
         default: return page.rawValue.prefix(1).uppercased() + page.rawValue.dropFirst()
         }
     }

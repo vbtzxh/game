@@ -86,3 +86,5 @@ Free Apple IDs need the app re-signed about every 7 days.
 - **Hi-Lo**: guess whether the next card is higher or lower (ties count as a win). Each correct guess multiplies your payout. Cash out any time after the first correct guess.
 
 Randomness uses `Math.random()`. Most games have a house edge of about 1%, roulette about 2.7%.
+
+Games: Plinko, Chicken Road, Mines, Dice, Limbo, Coin Flip, Roulette, Slots, Hi-Lo, Blackjack, Keno and Lucky Wheel. Keno returns about 84 to 95 percent depending on picks, Lucky Wheel 97 percent, Blackjack is 3:2 with the dealer standing on 17.

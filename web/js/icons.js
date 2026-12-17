@@ -215,6 +215,52 @@
     '<path d="M22 57.5h6M36 57.5h6" stroke="#ffb3bb" stroke-width="2.4" stroke-linecap="round"/>'
   );
 
+  art.blackjack = A(
+    '<defs>' + lg('bw', '#ffffff', '#dbe3ed') + lg('bb', '#5584ff', '#2347b8') + rg('bc', '#fff4b8', '#e9970a', 0.35, 0.3, 0.8) + '</defs>' +
+    shadow(32, 60.5, 22, 2.4) +
+    '<g transform="rotate(-14 22 36)"><rect x="6" y="8" width="30" height="44" rx="5" fill="' + f('bb') + '"/><rect x="9.5" y="11.5" width="23" height="37" rx="3" fill="none" stroke="#a8c0ff" stroke-width="1"/><path d="M21 30l5-6-5-6-5 6z" fill="#a8c0ff" opacity=".7"/></g>' +
+    '<g transform="rotate(9 42 34)"><rect x="26" y="6" width="30" height="44" rx="5" fill="' + f('bw') + '"/>' +
+    '<text x="31" y="21" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="13" fill="#1a2c38">A</text>' +
+    '<path d="M41 44c-3-2-8-5-8-9a4.2 4.2 0 0 1 8-2 4.2 4.2 0 0 1 8 2c0 4-5 7-8 9z" fill="#1a2c38" transform="translate(0 -3)"/></g>' +
+    '<circle cx="14" cy="55" r="6" fill="' + f('bc') + '" stroke="#b97806" stroke-width="1"/><circle cx="14" cy="55" r="3" fill="none" stroke="#fff3b8" stroke-width="1"/>'
+  );
+
+  art.keno = A(
+    '<defs>' + rg('kg', '#fff4b8', '#e9970a', 0.35, 0.3, 0.85) + rg('kd', '#5c7080', '#2a3b49', 0.35, 0.3, 0.85) + '</defs>' +
+    shadow(32, 60, 22, 2.2) +
+    (function () {
+      let out = '';
+      const hit = { '1,0': 7, '0,1': 18, '2,1': 31, '1,2': 40 };
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        const cx = 14 + c * 18, cy = 14 + r * 18, k = c + ',' + r, on = hit[k];
+        out += '<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="' + f(on ? 'kg' : 'kd') + '"/>' +
+          '<text x="' + cx + '" y="' + (cy + 3.6) + '" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10" fill="' + (on ? '#5a3600' : '#a9b8c4') + '">' + (on || [6, 0, 12, 0, 0, 0, 24, 0, 30][r * 3 + c]) + '</text>';
+      }
+      return out;
+    })() +
+    '<path d="M57 50l1.2 3.6 3.6 1.2-3.6 1.2L57 59.6l-1.2-3.6-3.6-1.2 3.6-1.2z" fill="#fff"/>'
+  );
+
+  art.fortune = (function () {
+    const cx = 32, cy = 33, R = 25, n = 8;
+    const cols = ['#ff5a6c', '#ffc83d', '#22b8d8', '#19d24a', '#ad46ff', '#ffc83d', '#ff5a6c', '#22b8d8'];
+    const pt = (rad, a) => (cx + rad * Math.cos(a)).toFixed(2) + ' ' + (cy + rad * Math.sin(a)).toFixed(2);
+    let segs = '';
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
+      segs += '<path d="M' + cx + ' ' + cy + ' L' + pt(R, a0) + ' A' + R + ' ' + R + ' 0 0 1 ' + pt(R, a1) + 'Z" fill="' + cols[i] + '" stroke="#fff" stroke-width=".8"/>';
+    }
+    return A(
+      '<defs>' + rg('fh', '#fff4b8', '#c98a10', 0.35, 0.3, 0.8) + '</defs>' +
+      shadow(32, 61, 20, 2.4) +
+      '<circle cx="32" cy="33" r="28" fill="#3a2a5c"/>' + segs +
+      '<circle cx="32" cy="33" r="26.6" fill="none" stroke="#ffe27a" stroke-width="1.6"/>' +
+      '<circle cx="32" cy="33" r="6.4" fill="' + f('fh') + '" stroke="#a8730d" stroke-width=".8"/>' +
+      '<path d="M32 3.5l-4.4 8.2h8.8z" fill="#fff" stroke="#c9233a" stroke-width="1.4" stroke-linejoin="round"/>' +
+      '<path d="M12 18a22 22 0 0 1 11-9" stroke="#fff" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round" fill="none"/>'
+    );
+  })();
+
   const ui = {
     home: U('<path d="M3.5 11 12 4l8.5 7"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/>'),
     grid: U('<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>'),

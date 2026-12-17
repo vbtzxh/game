@@ -324,6 +324,141 @@
     });
   }
 
+  // ---------- BLACKJACK (dealer stands on 17, blackjack pays 3:2, no splits) ----------
+  const bjVal = (h) => {
+    let t = 0, aces = 0;
+    h.forEach((c) => { t += c.r === 1 ? 11 : Math.min(10, c.r); if (c.r === 1) aces++; });
+    while (t > 21 && aces-- > 0) t -= 10;
+    return t;
+  };
+
+  async function blackjack(bet, ui) {
+    const deck = [];
+    for (let r = 1; r <= 13; r++) SUITS.forEach((su) => deck.push({ r: r, s: su }));
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    const P = [deck.pop(), deck.pop()];
+    const D = [deck.pop(), deck.pop()];
+    const show = (hide, msg) => ui.render(P, D, hide, bjVal(P), hide ? null : bjVal(D), msg);
+
+    show(true, '');
+    await wait(500);
+    const pBJ = bjVal(P) === 21, dBJ = bjVal(D) === 21;
+    if (pBJ || dBJ) {
+      show(false, pBJ && dBJ ? 'Push' : pBJ ? 'Blackjack' : 'Dealer blackjack');
+      await wait(700);
+      return pBJ && dBJ ? 1 : pBJ ? 2.5 : 0;
+    }
+
+    return new Promise((resolve) => {
+      let locked = false;
+      const finish = async (m, msg) => {
+        show(false, msg);
+        ui.enableAct(false);
+        ui.action.onclick = null;
+        ui.action.disabled = true;
+        await wait(700);
+        resolve(m);
+      };
+      const stand = async () => {
+        if (locked) return;
+        locked = true;
+        ui.enableAct(false);
+        show(false, 'Dealer plays');
+        while (bjVal(D) < 17) {
+          await wait(600);
+          D.push(deck.pop());
+          show(false, 'Dealer plays');
+        }
+        const p = bjVal(P), d = bjVal(D);
+        if (d > 21 || p > d) finish(2, 'You win');
+        else if (p === d) finish(1, 'Push');
+        else finish(0, 'Dealer wins');
+      };
+      const hit = () => {
+        if (locked) return;
+        P.push(deck.pop());
+        const p = bjVal(P);
+        if (p > 21) { locked = true; finish(0, 'Bust'); }
+        else if (p === 21) stand();
+        else show(true, '');
+      };
+      ui.onAct((a) => (a === 'hit' ? hit() : stand()));
+      ui.enableAct(true);
+      ui.action.disabled = true;
+      ui.action.textContent = 'Hit or stand';
+      show(true, 'Your move');
+    });
+  }
+
+  // ---------- KENO (pick 1-10 of 40, 10 numbers are drawn) ----------
+  const KENO_N = 40, KENO_DRAW = 10;
+  const binom = (n, k) => {
+    if (k < 0 || k > n) return 0;
+    let r = 1;
+    for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+    return r;
+  };
+  const kenoCache = {};
+  // Pay table per number of picks, built from the real hit odds so the return is ~95% (capped at 10000x).
+  function kenoPay(k) {
+    if (kenoCache[k]) return kenoCache[k];
+    const total = binom(KENO_N, KENO_DRAW);
+    const P = [];
+    for (let h = 0; h <= k; h++) P[h] = (binom(k, h) * binom(KENO_N - k, KENO_DRAW - h)) / total;
+    const lo = Math.max(1, Math.floor(k / 2));
+    let sum = 0;
+    for (let h = lo; h <= k; h++) sum += Math.pow(P[h], 0.2);
+    const c = 0.95 / sum;
+    const t = P.map((pr, h) => (h < lo ? 0 : Math.min(10000, Math.round(c * Math.pow(pr, -0.8) * 100) / 100)));
+    kenoCache[k] = t;
+    return t;
+  }
+
+  async function keno(bet, ui) {
+    const picks = ui.picks();
+    const pool = [];
+    for (let n = 1; n <= KENO_N; n++) pool.push(n);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const drawn = pool.slice(0, KENO_DRAW);
+    let hits = 0;
+    ui.reset();
+    ui.setBusy(true);
+    try {
+      for (const n of drawn) {
+        await wait(220);
+        const hit = picks.indexOf(n) >= 0;
+        if (hit) hits++;
+        ui.reveal(n, hit, hits);
+      }
+      await wait(400);
+    } finally {
+      ui.setBusy(false);
+    }
+    return kenoPay(picks.length)[hits] || 0;
+  }
+
+  // ---------- LUCKY WHEEL (spin, the pointer decides) ----------
+  // Every table returns 97% on average (sum of segments / 10).
+  const WHEEL_SEGS = {
+    low:    [0.5, 1.5, 1.2, 1.2, 0, 1.5, 1.2, 1.5, 0.6, 0.5],
+    medium: [0, 0, 2, 0, 1.5, 0, 2, 0, 1.5, 2.7],
+    high:   [0, 0, 0, 0, 0, 0, 0, 0, 3, 6.7],
+  };
+
+  async function fortune(bet, ui) {
+    const segs = WHEEL_SEGS[ui.risk()] || WHEEL_SEGS.low;
+    const idx = Math.floor(rand() * segs.length);
+    ui.spin(idx);
+    await wait(4200);
+    return segs[idx];
+  }
+
   window.Games = {
     chicken: chicken,
     plinko: plinko,
@@ -334,6 +469,11 @@
     roulette: roulette,
     slots: slots,
     hilo: hilo,
+    blackjack: blackjack,
+    keno: keno,
+    fortune: fortune,
+    kenoPay: kenoPay,
+    wheelSegs: WHEEL_SEGS,
     tables: TABLES,
     wheel: { order: WHEEL_ORDER, color: rlColor },
   };

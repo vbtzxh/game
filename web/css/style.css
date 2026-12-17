@@ -175,6 +175,9 @@ h1 { font-size: 28px; font-weight: 700; margin: 4px 0 14px; letter-spacing: -.02
 .art-roulette { background: linear-gradient(150deg, #14a352, #06372a); }
 .art-slots    { background: linear-gradient(150deg, #ad46ff, #3f1166); }
 .art-hilo     { background: linear-gradient(150deg, #29c284, #0b4a40); }
+.art-blackjack{ background: linear-gradient(150deg, #1f9a70, #073d2e); }
+.art-keno     { background: linear-gradient(150deg, #f06a4f, #7a1f3a); }
+.art-fortune  { background: linear-gradient(150deg, #ffb020, #a3350f); }
 
 .wins { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
 .win-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
@@ -455,3 +458,29 @@ footer.fine { text-align: center; font-size: 12px; color: var(--muted); margin: 
 .gc-big svg { width: 100%; display: block; aspect-ratio: 1.586; border-radius: 16px; box-shadow: 0 16px 28px -14px #000; }
 .gc-banner { margin: 14px 0; padding: 10px; text-align: center; font-weight: 800; letter-spacing: .08em; color: #fff; background: #d6101f; border-radius: 12px; }
 .gc-code { display: block; margin: 6px 0 4px; font: 700 20px var(--mono); letter-spacing: .04em; color: #ff5a6a; user-select: text; -webkit-user-select: text; }
+
+/* ---------- blackjack, keno, lucky wheel ---------- */
+.bj-row { display: grid; gap: 8px; }
+.bj-row .label b { color: var(--text); font-variant-numeric: tabular-nums; margin-left: 4px; }
+.bj-hand { display: flex; gap: 8px; min-height: 72px; flex-wrap: wrap; }
+.pc { width: 50px; height: 70px; border-radius: 8px; background: linear-gradient(160deg, #fff, #e3e9f0); color: #1a2c38; display: grid; place-items: center; box-shadow: 0 8px 14px -8px #000; position: relative; animation: dealin .25s ease-out both; }
+.pc.red { color: #e5384b; }
+.pc b { position: absolute; top: 4px; left: 6px; font: 800 15px Arial, sans-serif; }
+.pc svg { width: 22px; height: 22px; margin-top: 12px; }
+.pc.back { background: repeating-linear-gradient(45deg, #2f5bd8 0 5px, #2347b8 5px 10px); border: 3px solid #fff; }
+@keyframes dealin { from { transform: translateY(-14px); opacity: 0; } }
+#bj-msg { min-height: 18px; color: var(--text); font-weight: 600; }
+
+.keno { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.keno button { padding: 0; aspect-ratio: 1; border-radius: 50%; font: 700 13px var(--num); font-variant-numeric: tabular-nums; background: var(--raise); color: var(--muted); }
+.keno button.sel { background: var(--accent); color: #04110b; }
+.keno button.drawn { background: #3a4a58; color: #fff; }
+.keno button.hit { background: var(--gold); color: #3a2400; box-shadow: 0 0 0 3px rgba(255, 200, 61, .35); }
+.kn-pay { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; min-height: 24px; }
+.kn-pay span { font: 600 11px var(--num); padding: 4px 8px; border-radius: 99px; background: rgba(255, 255, 255, .06); color: var(--muted); font-variant-numeric: tabular-nums; }
+.kn-pay span.on { background: var(--gold); color: #3a2400; }
+.quick.two { grid-template-columns: 1fr 1fr; }
+
+.fw { position: relative; width: min(260px, 80%); margin: 6px auto; }
+.fw svg { width: 100%; display: block; transition: transform 4s cubic-bezier(.12, .7, .1, 1); filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .45)); }
+.fw-pointer { position: absolute; left: 50%; top: -6px; width: 0; height: 0; transform: translateX(-50%); border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 20px solid #fff; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }

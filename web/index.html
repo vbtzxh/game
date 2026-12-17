@@ -243,6 +243,60 @@
       </div>
     </section>
 
+    <!-- BLACKJACK -->
+    <section class="page" data-page="blackjack" hidden>
+      <div class="gh"><a class="back" data-go="games" data-icon="back"></a><h1>Blackjack</h1></div>
+      <div class="stage">
+        <div class="bj-row"><span class="label">Dealer <b id="bj-dt"></b></span><div class="bj-hand" id="bj-dealer"></div></div>
+        <div class="bj-row"><span class="label">You <b id="bj-pt"></b></span><div class="bj-hand" id="bj-player"></div></div>
+        <p class="stats" id="bj-msg">Deal to start. Blackjack pays 3 to 2.</p>
+        <div class="hl-pick">
+          <button type="button" id="bj-hit" disabled>Hit</button>
+          <button type="button" id="bj-stand" disabled>Stand</button>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="bet-slot" data-bet="blackjack"></div>
+        <button class="action" id="bj-btn">Deal</button>
+      </div>
+    </section>
+
+    <!-- KENO -->
+    <section class="page" data-page="keno" hidden>
+      <div class="gh"><a class="back" data-go="games" data-icon="back"></a><h1>Keno</h1></div>
+      <div class="stage">
+        <div class="keno" id="kn-grid"></div>
+        <p class="stats" id="kn-info">Pick 1 to 10 numbers</p>
+        <div class="kn-pay" id="kn-pay"></div>
+      </div>
+      <div class="controls">
+        <div class="quick two">
+          <button type="button" id="kn-auto">Auto pick 5</button>
+          <button type="button" id="kn-clear">Clear</button>
+        </div>
+        <div class="bet-slot" data-bet="keno"></div>
+        <button class="action" id="kn-btn">Draw</button>
+      </div>
+    </section>
+
+    <!-- LUCKY WHEEL -->
+    <section class="page" data-page="fortune" hidden>
+      <div class="gh"><a class="back" data-go="games" data-icon="back"></a><h1>Lucky Wheel</h1></div>
+      <div class="stage">
+        <div class="fw"><svg id="fw-wheel" viewBox="0 0 200 200" aria-hidden="true"></svg><i class="fw-pointer"></i></div>
+        <div class="mult" id="fw-result">&nbsp;</div>
+      </div>
+      <div class="controls">
+        <div class="seg" id="fw-risk" style="grid-template-columns:repeat(3,1fr)">
+          <button type="button" data-risk="low" class="on">Low</button>
+          <button type="button" data-risk="medium">Medium</button>
+          <button type="button" data-risk="high">High</button>
+        </div>
+        <div class="bet-slot" data-bet="fortune"></div>
+        <button class="action" id="fw-btn">Spin</button>
+      </div>
+    </section>
+
     <!-- VIP -->
     <section class="page" data-page="vip" hidden>
       <h1>VIP</h1>

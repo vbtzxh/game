@@ -442,6 +442,6 @@ footer.fine { text-align: center; font-size: 12px; color: var(--muted); margin: 
 .wd-val { color: var(--gold); }
 .wd-eq { font: 700 30px var(--num); color: var(--muted); margin: 4px 0; }
 .wd-sub { font-size: 12px; color: var(--muted); font-style: italic; }
-.wd-warn { margin-bottom: 14px; padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.4; color: #ffd9de; background: rgba(255, 90, 106, .12); border: 1px solid rgba(255, 90, 106, .35); }
+.wd-warn { margin-top: 14px; margin-bottom: 14px; padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.4; color: #ffd9de; background: rgba(255, 90, 106, .12); border: 1px solid rgba(255, 90, 106, .35); }
 .wd-msg { text-align: center; margin-top: 10px; color: var(--loss); }
 #wdBtn:disabled { background: #3a4651; color: #8b99a5; box-shadow: none; opacity: 1; }

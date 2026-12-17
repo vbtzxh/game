@@ -298,7 +298,7 @@
     const coins = Wallet.balance();
     $('wdCoins').textContent = fmt(coins);
     $('wdValue').textContent = '\u20AC' + (coins * px).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    $('wdSub').textContent = fmt(coins) + ' coins \u00D7 \u20AC' + px.toFixed(px < 0.01 ? 5 : 3) + ' simulated market price';
+    $('wdSub').textContent = fmt(coins) + ' coins \u00D7 \u20AC' + px.toFixed(px < 0.01 ? 5 : 3) + ' crypto LUCKY COIN market price';
     let start = Number(lsGet('ls.wdStart', '0'));
     if (!start) { start = Date.now(); lsSet('ls.wdStart', String(start)); }
     const left = start + WEEK_MS - Date.now();

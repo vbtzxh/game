@@ -358,9 +358,7 @@
       '<text x="24" y="150" ' + F + ' font-weight="800" font-size="46" fill="#fff" letter-spacing="-1.5">' + g.face + '</text>' +
       '<text x="24" y="166" ' + F + ' font-weight="600" font-size="11" fill="#fff" opacity=".85">credits</text>' +
       '<rect x="200" y="118" width="106" height="50" rx="6" fill="#fff"/>' + bars +
-      '<rect x="0" y="0" width="320" height="202" fill="url(#' + u + 'b)" transform="skewX(-20) translate(40 0)" opacity=".6"/>' +
-      '<rect x="0" y="176" width="320" height="26" fill="#d6101f"/>' +
-      '<text x="160" y="193" text-anchor="middle" ' + F + ' font-weight="800" font-size="12" fill="#fff" letter-spacing="1.6">FAKE - EDUCATIONAL ONLY</text></g></svg>';
+      '<rect x="0" y="0" width="320" height="202" fill="url(#' + u + 'b)" transform="skewX(-20) translate(40 0)" opacity=".6"/></g></svg>';
   }
 
   function randomCode() {

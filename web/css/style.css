@@ -445,3 +445,13 @@ footer.fine { text-align: center; font-size: 12px; color: var(--muted); margin: 
 .wd-warn { margin-top: 14px; margin-bottom: 14px; padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.4; color: #ffd9de; background: rgba(255, 90, 106, .12); border: 1px solid rgba(255, 90, 106, .35); }
 .wd-msg { text-align: center; margin-top: 10px; color: var(--loss); }
 #wdBtn:disabled { background: #3a4651; color: #8b99a5; box-shadow: none; opacity: 1; }
+
+/* ---------- fake gift cards ---------- */
+.gc-fake { margin: 0 0 12px; font-size: 12px; font-weight: 700; color: #ff5a6a; letter-spacing: .02em; }
+.gc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gc { display: grid; gap: 8px; padding: 0; background: none; text-align: left; }
+.gc svg { width: 100%; display: block; border-radius: 10px; box-shadow: 0 10px 18px -10px #000; }
+.gc-price { display: flex; align-items: center; gap: 6px; font: 650 14px var(--num); font-variant-numeric: tabular-nums; }
+.gc-big svg { width: 100%; display: block; border-radius: 14px; box-shadow: 0 16px 28px -14px #000; }
+.gc-banner { margin: 14px 0; padding: 10px; text-align: center; font-weight: 800; letter-spacing: .08em; color: #fff; background: #d6101f; border-radius: 12px; }
+.gc-code { display: block; margin: 6px 0 4px; font: 700 20px var(--mono); letter-spacing: .04em; color: #ff5a6a; user-select: text; -webkit-user-select: text; }

@@ -126,6 +126,15 @@
     persist();
   }
 
+  // Spend coins on something that is not a bet (gift cards). Not counted as wagered.
+  function spend(amount) {
+    const n = Math.floor(Number(amount));
+    if (!(n > 0) || n > state.balance) return false;
+    state.balance -= n;
+    persist();
+    return true;
+  }
+
   function resetNow() {
     state = fresh();
     persist();
@@ -154,6 +163,7 @@
     refund: refund,
     settle: settle,
     grant: grant,
+    spend: spend,
     resetNow: resetNow,
     resetFromNative: resetNow,
     externalUpdate: externalUpdate,

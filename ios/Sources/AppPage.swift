@@ -4,6 +4,8 @@ import Foundation
 enum AppPage: String, CaseIterable, Identifiable {
     // Tab roots
     case home, games, withdraw, vip, settings
+    // Pushed from the Withdraw tab
+    case gift
     // Pushed from the Games tab
     case chicken, plinko, mines, dice, limbo, coinflip, roulette, slots, hilo
 
@@ -19,7 +21,7 @@ enum AppPage: String, CaseIterable, Identifiable {
     var tab: AppTab {
         switch self {
         case .home: return .home
-        case .withdraw: return .withdraw
+        case .withdraw, .gift: return .withdraw
         case .vip: return .vip
         case .settings: return .settings
         case .games, .chicken, .plinko, .mines, .dice, .limbo, .coinflip, .roulette, .slots, .hilo: return .games

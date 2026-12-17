@@ -26,7 +26,12 @@ struct ContentView: View {
                 }
 
                 Tab("Withdraw", systemImage: "banknote.fill", value: AppTab.withdraw) {
-                    NavigationStack { PageScreen(page: .withdraw, store: store) }
+                    NavigationStack(path: $store.withdrawPath) {
+                        PageScreen(page: .withdraw, store: store)
+                            .navigationDestination(for: AppPage.self) { page in
+                                PageScreen(page: page, store: store)
+                            }
+                    }
                 }
 
                 Tab("VIP", systemImage: "crown.fill", value: AppTab.vip) {
@@ -85,6 +90,7 @@ struct PageScreen: View {
         case .chicken: return "Chicken Road"
         case .coinflip: return "Coin Flip"
         case .hilo: return "Hi-Lo"
+        case .gift: return "Gift card"
         default: return page.rawValue.prefix(1).uppercased() + page.rawValue.dropFirst()
         }
     }

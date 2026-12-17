@@ -25,6 +25,7 @@ final class WalletStore: ObservableObject {
     @Published var tab: AppTab = .home
     /// Game pages pushed on top of the Games tab's root.
     @Published var gamePath: [AppPage] = []
+    @Published var withdrawPath: [AppPage] = []
     @Published var toastMessage: String?
     @Published var showResetConfirm = false
     @Published var betQueue: [PendingBet] = []
@@ -72,13 +73,11 @@ final class WalletStore: ObservableObject {
 
     /// Switch tabs, or push a game onto the Games tab.
     func open(_ page: AppPage) {
-        if page.isGame {
-            tab = .games
-            gamePath = [page]
-        } else {
-            gamePath = []
-            tab = page.tab
-        }
+        gamePath = []
+        withdrawPath = []
+        tab = page.tab
+        if page.isGame { gamePath = [page] }
+        if page == .gift { withdrawPath = [page] }
     }
 
     func setSetting(key: String, value: Any) {

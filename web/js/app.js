@@ -20,7 +20,7 @@
   const GAMES = GAME_LIST.map((g) => g.id);
   const NAME = {};
   GAME_LIST.forEach((g) => { NAME[g.id] = g.name; });
-  const PAGES = ['home', 'games', 'withdraw', 'vip', 'settings'].concat(GAMES);
+  const PAGES = ['home', 'games', 'withdraw', 'gift', 'vip', 'settings'].concat(GAMES);
   const CONCURRENT = { plinko: true };   // rapid-fire games: overlapping rounds allowed
   const DEFAULT_ACCENT = '#00e701';
   const IDLE_LABEL = { coinflip: 'Flip', roulette: 'Spin', slots: 'Spin' };
@@ -307,6 +307,58 @@
     btn.textContent = left > 0
       ? 'Available in ' + Math.floor(left / 86400000) + 'd ' + Math.floor(left % 86400000 / 3600000) + 'h'
       : 'Withdraw';
+  }
+
+  // ---------- fake gift cards (original designs, fictional brands, clearly marked fake) ----------
+  const GIFTS = [
+    { id: 'shop', name: 'Shopnest', face: 10, price: 250, c1: '#ff9a3d', c2: '#c2410c' },
+    { id: 'stream', name: 'Streamly', face: 15, price: 400, c1: '#7c5cff', c2: '#2a1a8a' },
+    { id: 'game', name: 'Playhub', face: 25, price: 700, c1: '#19c37d', c2: '#0b5d46' },
+    { id: 'food', name: 'Foodly', face: 30, price: 900, c1: '#ff5a7a', c2: '#8a1a3a' },
+    { id: 'music', name: 'Tunebox', face: 50, price: 1500, c1: '#22b8e8', c2: '#0b4a7a' },
+    { id: 'travel', name: 'Wanderly', face: 100, price: 3000, c1: '#f4b21c', c2: '#7a4a08' },
+  ];
+  let gcUid = 0;
+  function giftSvg(g) {
+    const u = 'gc' + (++gcUid);
+    return '<svg viewBox="0 0 160 100" aria-hidden="true"><defs><linearGradient id="' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + g.c1 + '"/><stop offset="1" stop-color="' + g.c2 + '"/></linearGradient></defs>' +
+      '<rect width="160" height="100" rx="10" fill="url(#' + u + ')"/>' +
+      '<circle cx="138" cy="18" r="40" fill="#fff" opacity=".1"/><circle cx="120" cy="92" r="30" fill="#fff" opacity=".08"/>' +
+      '<circle cx="22" cy="24" r="9" fill="#fff" opacity=".9"/><path d="M17 24l4 4 7-8" stroke="' + g.c2 + '" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<text x="38" y="29" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="15" fill="#fff">' + g.name + '</text>' +
+      '<text x="14" y="62" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" font-size="22" fill="#fff">' + g.face + ' credit</text>' +
+      '<text x="14" y="75" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="8" fill="#fff" opacity=".8">GIFT CARD</text>' +
+      '<rect x="0" y="82" width="160" height="18" fill="#d6101f"/>' +
+      '<text x="80" y="94" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="9" fill="#fff" letter-spacing="1">FAKE - EDUCATIONAL ONLY</text></svg>';
+  }
+
+  function randomCode() {
+    const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    const part = () => Array.from({ length: 4 }, () => abc[(Math.random() * abc.length) | 0]).join('');
+    return 'FAKE-' + part() + '-' + part() + '-' + part();
+  }
+
+  function buildGifts() {
+    $('giftGrid').innerHTML = GIFTS.map((g) =>
+      '<button class="gc" data-gift="' + g.id + '">' + giftSvg(g) + '<span class="gc-price"><span class="bcoin" data-icon="coin"></span>' + fmt(g.price) + '</span></button>').join('');
+    Icons.inject($('giftGrid'));
+    $('giftGrid').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-gift]');
+      if (!b) return;
+      const g = GIFTS.find((x) => x.id === b.dataset.gift);
+      if (!Wallet.spend(g.price)) { toast('Not enough coins'); return; }
+      lsSet('ls.gift', JSON.stringify({ id: g.id, code: randomCode() }));
+      haptic('success');
+      navigate('gift');
+    });
+  }
+
+  function renderGift() {
+    let last = null;
+    try { last = JSON.parse(lsGet('ls.gift', 'null')); } catch (_) { /* ignore */ }
+    const g = last && GIFTS.find((x) => x.id === last.id);
+    $('giftCard').innerHTML = g ? giftSvg(g) : '';
+    $('giftCode').textContent = g ? last.code : 'No card yet';
   }
 
   // ---------- bets ----------
@@ -639,7 +691,7 @@
     return PAGES.indexOf(h) >= 0 ? h : 'home';
   }
 
-  function tabOf(p) { return GAMES.indexOf(p) >= 0 ? 'games' : p; }
+  function tabOf(p) { return GAMES.indexOf(p) >= 0 ? 'games' : p === 'gift' ? 'withdraw' : p; }
 
   function showPage() {
     const p = currentPage();
@@ -676,6 +728,9 @@
     buildWins();
     buildPromos();
     buildMarket();
+    buildGifts();
+    renderGift();
+    window.addEventListener('hashchange', renderGift);
     $('wdBtn').onclick = () => { $('wdMsg').textContent = 'An error occurred. Please try again later.'; };
     Wallet.on(renderWithdraw);
     setInterval(renderWithdraw, 1000);

@@ -434,3 +434,14 @@ footer.fine { text-align: center; font-size: 12px; color: var(--muted); margin: 
 .mk-area { fill: color-mix(in srgb, var(--mk) 14%, transparent); }
 .mk-foot { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
 .mk-note { margin: 6px 0 0; font-size: 11px; color: var(--muted); opacity: .8; }
+
+/* ---------- withdraw ---------- */
+.wd { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 30px 16px 22px; margin-bottom: 14px; border-radius: 22px; background: radial-gradient(300px 200px at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), var(--panel); border: 1px solid var(--line); }
+.wd-k { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.wd-big { font: 800 44px/1.05 var(--num); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.wd-val { color: var(--gold); }
+.wd-eq { font: 700 30px var(--num); color: var(--muted); margin: 4px 0; }
+.wd-sub { font-size: 12px; color: var(--muted); font-style: italic; }
+.wd-warn { margin-bottom: 14px; padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.4; color: #ffd9de; background: rgba(255, 90, 106, .12); border: 1px solid rgba(255, 90, 106, .35); }
+.wd-msg { text-align: center; margin-top: 10px; color: var(--loss); }
+#wdBtn:disabled { background: #3a4651; color: #8b99a5; box-shadow: none; opacity: 1; }

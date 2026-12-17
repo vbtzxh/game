@@ -20,7 +20,7 @@
   const GAMES = GAME_LIST.map((g) => g.id);
   const NAME = {};
   GAME_LIST.forEach((g) => { NAME[g.id] = g.name; });
-  const PAGES = ['home', 'games', 'vip', 'settings'].concat(GAMES);
+  const PAGES = ['home', 'games', 'withdraw', 'vip', 'settings'].concat(GAMES);
   const CONCURRENT = { plinko: true };   // rapid-fire games: overlapping rounds allowed
   const DEFAULT_ACCENT = '#00e701';
   const IDLE_LABEL = { coinflip: 'Flip', roulette: 'Spin', slots: 'Spin' };
@@ -271,6 +271,7 @@
       $('mkArea').setAttribute('d', line + ' L300 90 L0 90Z');
       $('market').classList.toggle('down', !up);
       $('mkPrice').textContent = '€' + dp(last);
+      lsSet('ls.px', String(last));
       $('mkChg').textContent = (up ? '+' : '') + ((last / open - 1) * 100).toFixed(2) + '%';
       $('mkHi').textContent = 'High ' + dp(hi);
       $('mkLo').textContent = 'Low ' + dp(lo);
@@ -282,6 +283,25 @@
       pts.shift();
       draw();
     }, 1000);
+  }
+
+  // ---------- withdraw (simulated: the button never pays) ----------
+  const WEEK_MS = 7 * 24 * 3600 * 1000;
+
+  function renderWithdraw() {
+    const px = Number(lsGet('ls.px', '0.001')) || 0.001;
+    const coins = Wallet.balance();
+    $('wdCoins').textContent = fmt(coins);
+    $('wdValue').textContent = '\u20AC' + (coins * px).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    $('wdSub').textContent = fmt(coins) + ' coins \u00D7 \u20AC' + px.toFixed(px < 0.01 ? 5 : 3) + ' simulated market price';
+    let start = Number(lsGet('ls.wdStart', '0'));
+    if (!start) { start = Date.now(); lsSet('ls.wdStart', String(start)); }
+    const left = start + WEEK_MS - Date.now();
+    const btn = $('wdBtn');
+    btn.disabled = left > 0;
+    btn.textContent = left > 0
+      ? 'Available in ' + Math.floor(left / 86400000) + 'd ' + Math.floor(left % 86400000 / 3600000) + 'h'
+      : 'Withdraw';
   }
 
   // ---------- bets ----------
@@ -651,6 +671,10 @@
     buildWins();
     buildPromos();
     buildMarket();
+    $('wdBtn').onclick = () => { $('wdMsg').textContent = 'An error occurred. Please try again later.'; };
+    Wallet.on(renderWithdraw);
+    setInterval(renderWithdraw, 1000);
+    renderWithdraw();
     bindSeg($('catChips'), (b) => filterGames(b.dataset.cat));
 
     GAMES.forEach((g) => {

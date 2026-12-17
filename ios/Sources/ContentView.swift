@@ -25,6 +25,10 @@ struct ContentView: View {
                     }
                 }
 
+                Tab("Withdraw", systemImage: "banknote.fill", value: AppTab.withdraw) {
+                    NavigationStack { PageScreen(page: .withdraw, store: store) }
+                }
+
                 Tab("VIP", systemImage: "crown.fill", value: AppTab.vip) {
                     NavigationStack { PageScreen(page: .vip, store: store) }
                 }

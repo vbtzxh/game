@@ -261,6 +261,22 @@
       </div>
     </section>
 
+    <!-- WITHDRAW -->
+    <section class="page" data-page="withdraw" hidden>
+      <h1>Withdraw</h1>
+      <div class="wd">
+        <span class="wd-k">You have</span>
+        <b class="wd-big" id="wdCoins">0</b>
+        <span class="wd-k">Lucky coins</span>
+        <span class="wd-eq">=</span>
+        <b class="wd-big wd-val" id="wdValue">&euro;0.00</b>
+        <span class="wd-sub" id="wdSub"></span>
+      </div>
+      <div class="wd-warn"><b>Simulated.</b> Everything here is fake. The coins, the market and this button have no real value, and you will receive nothing.</div>
+      <button class="action" id="wdBtn" disabled>Withdraw</button>
+      <p class="muted wd-msg" id="wdMsg"></p>
+    </section>
+
     <!-- SETTINGS -->
     <section class="page" data-page="settings" hidden>
       <h1>Settings</h1>
@@ -294,6 +310,7 @@
   <nav class="dock">
     <a href="#home" data-go="home"><span data-icon="home"></span><span>Home</span></a>
     <a href="#games" data-go="games"><span data-icon="grid"></span><span>Games</span></a>
+    <a href="#withdraw" data-go="withdraw"><span data-icon="coin"></span><span>Withdraw</span></a>
     <a href="#vip" data-go="vip"><span data-icon="crown"></span><span>VIP</span></a>
     <a href="#settings" data-go="settings"><span data-icon="sliders"></span><span>Settings</span></a>
   </nav>

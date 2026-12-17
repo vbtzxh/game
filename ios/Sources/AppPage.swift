@@ -3,7 +3,7 @@ import Foundation
 /// Tabs and pages. The raw value is the page id in web/index.html (used as the URL hash).
 enum AppPage: String, CaseIterable, Identifiable {
     // Tab roots
-    case home, games, vip, settings
+    case home, games, withdraw, vip, settings
     // Pushed from the Games tab
     case chicken, plinko, mines, dice, limbo, coinflip, roulette, slots, hilo
 
@@ -19,6 +19,7 @@ enum AppPage: String, CaseIterable, Identifiable {
     var tab: AppTab {
         switch self {
         case .home: return .home
+        case .withdraw: return .withdraw
         case .vip: return .vip
         case .settings: return .settings
         case .games, .chicken, .plinko, .mines, .dice, .limbo, .coinflip, .roulette, .slots, .hilo: return .games
@@ -28,5 +29,5 @@ enum AppPage: String, CaseIterable, Identifiable {
 
 /// The four bottom tabs of the native tab bar.
 enum AppTab: Hashable {
-    case home, games, vip, settings
+    case home, games, withdraw, vip, settings
 }

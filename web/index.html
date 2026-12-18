@@ -359,6 +359,11 @@
     <section class="page" data-page="settings" hidden>
       <h1>Settings</h1>
 
+      <div class="profile">
+        <span class="avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#2a4558"/><circle cx="32" cy="25" r="11" fill="#8fb0c4"/><path d="M10 56c3-13 13-19 22-19s19 6 22 19a32 32 0 0 1-44 0z" fill="#8fb0c4"/></svg></span>
+        <div><b id="profName">User</b><small id="profSub">VIP level 1</small></div>
+      </div>
+
       <div class="panel">
         <span class="label">Animation speed</span>
         <div class="seg" id="speedSeg">
@@ -376,9 +381,48 @@
         <label class="row-toggle">Haptics <input type="checkbox" id="hapticToggle" class="switch"></label>
       </div>
 
-      <div class="panel">
-        <p class="muted">Reset your wallet back to 1,000 credits.</p>
-        <button class="danger" id="resetBtn">Reset wallet</button>
+      <div class="panel" id="adminLock">
+        <span class="label">Admin</span>
+        <input type="text" id="adminCode" placeholder="Enter code" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="button" id="adminUnlock">Unlock</button>
+      </div>
+
+      <div id="adminPanel" hidden>
+        <div class="panel">
+          <span class="label">Admin: profile</span>
+          <label class="field">Name <input type="text" id="adName" maxlength="20"></label>
+          <button type="button" id="adNameSave">Save name</button>
+        </div>
+        <div class="panel">
+          <span class="label">Admin: money and VIP</span>
+          <label class="field">Coins <input type="number" id="adCoins" min="0" step="1" inputmode="numeric"></label>
+          <div class="quick">
+            <button type="button" data-add="1000">+1k</button>
+            <button type="button" data-add="100000">+100k</button>
+            <button type="button" data-add="10000000">+10M</button>
+            <button type="button" id="adCoinsSet">Set</button>
+          </div>
+          <label class="field">VIP level <input type="number" id="adLevel" min="1" max="1000" step="1" inputmode="numeric"></label>
+          <button type="button" id="adLevelSet">Set level</button>
+        </div>
+        <div class="panel">
+          <span class="label">Admin: market</span>
+          <label class="field">Min price <input type="number" id="adMkMin" step="any" inputmode="decimal"></label>
+          <label class="field">Max price <input type="number" id="adMkMax" step="any" inputmode="decimal"></label>
+          <label class="field">Volatility (1 = normal) <input type="number" id="adMkVol" min="0.1" max="10" step="0.1" inputmode="decimal"></label>
+          <div class="quick two"><button type="button" id="adMkSave">Save range</button><button type="button" id="adMkReset">Defaults</button></div>
+          <label class="field">Jump to price now <input type="number" id="adMkNow" step="any" inputmode="decimal"></label>
+          <button type="button" id="adMkNowSet">Jump</button>
+        </div>
+        <div class="panel">
+          <span class="label">Admin: cooldowns</span>
+          <div class="quick two"><button type="button" id="adDaily">Reset daily reward</button><button type="button" id="adWd">Clear withdraw timer</button></div>
+        </div>
+        <div class="panel">
+          <p class="muted">Reset your wallet back to 1,000 credits.</p>
+          <button class="danger" id="resetBtn">Reset wallet</button>
+          <button type="button" id="adminClose">Lock admin</button>
+        </div>
       </div>
       <p class="muted" style="text-align:center">Lucky Streak 3.8 beta 1</p>
     </section>

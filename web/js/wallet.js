@@ -135,6 +135,16 @@
     return true;
   }
 
+  // Admin panel: set the balance and/or the VIP level directly.
+  function adminSet(patch) {
+    if (patch.balance !== undefined) state.balance = Math.floor(clamp(patch.balance, 0, 1e12, state.balance));
+    if (patch.level !== undefined) {
+      const L = Math.floor(clamp(patch.level, 1, 1000, level()));
+      state.wagered = (L - 1) * (L - 1) * 1000;   // level = 1 + floor(sqrt(wagered / 1000))
+    }
+    persist();
+  }
+
   function resetNow() {
     state = fresh();
     persist();
@@ -164,6 +174,7 @@
     settle: settle,
     grant: grant,
     spend: spend,
+    adminSet: adminSet,
     resetNow: resetNow,
     resetFromNative: resetNow,
     externalUpdate: externalUpdate,

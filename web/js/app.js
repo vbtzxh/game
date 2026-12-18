@@ -251,17 +251,27 @@
 
   // ---------- coin market ----------
   function buildMarket() {
-    const MIN = 0.001, MAX = 1, N = 60;
+    const N = 60;
+    // Range, volatility and a forced price can be changed from the admin panel in Settings.
+    const cfg = () => {
+      const min = Number(lsGet('ls.mkMin', '0.001')) || 0.001;
+      const max = Math.max(min * 1.01, Number(lsGet('ls.mkMax', '1')) || 1);
+      return { min: min, max: max, vol: clamp(Number(lsGet('ls.mkVol', '1')) || 1, 0.1, 10) };
+    };
+    let lastForce = (lsGet('ls.mkSet', '') || '|').split('|')[1];
     // Small ticks most seconds, with occasional shocks so the tape jumps like a real market.
     const step = (p) => {
-      const noise = (Math.random() - 0.5) * p * 0.02;
+      const c = cfg();
+      const force = (lsGet('ls.mkSet', '') || '|').split('|');
+      if (force[1] && force[1] !== lastForce) { lastForce = force[1]; return clamp(Number(force[0]) || p, c.min, c.max); }
+      const noise = (Math.random() - 0.5) * p * 0.02 * c.vol;
       const drift = p * 0.0008;
-      const shock = Math.random() < 0.05
-        ? (Math.random() < 0.55 ? 1 : -1) * p * (0.10 + Math.random() * 0.40)
+      const shock = Math.random() < 0.05 * Math.min(c.vol, 4)
+        ? (Math.random() < 0.55 ? 1 : -1) * p * (0.10 + Math.random() * 0.40) * Math.min(c.vol, 2)
         : 0;
-      return clamp(p + noise + drift + shock, MIN, MAX);
+      return clamp(p + noise + drift + shock, c.min, c.max);
     };
-    const pts = [MIN];
+    const pts = [clamp(Number(lsGet('ls.px', '0')) || cfg().min, cfg().min, cfg().max)];
     while (pts.length < N) pts.push(step(pts[pts.length - 1]));
     const open = pts[0];
     const draw = () => {
@@ -760,6 +770,85 @@
     if (res && Wallet.level() > levelBefore) popup('Level up', 'gold');
   }
 
+  // ---------- profile + admin panel (Settings) ----------
+  // The code is only a gate for a play-money toy; it is visible in this file.
+  const ADMIN_CODE = 'E3mn';
+
+  function initAdmin() {
+    const num = (id) => Number($(id).value);
+    const showAdmin = () => {
+      const on = lsGet('ls.admin', 'off') === 'on';
+      $('adminLock').hidden = on;
+      $('adminPanel').hidden = !on;
+    };
+    const renderProfile = () => {
+      $('profName').textContent = lsGet('ls.name', 'User');
+      $('profSub').textContent = 'VIP level ' + Wallet.level();
+    };
+    const fillFields = () => {
+      $('adName').value = lsGet('ls.name', 'User');
+      $('adCoins').value = Wallet.balance();
+      $('adLevel').value = Wallet.level();
+      $('adMkMin').value = lsGet('ls.mkMin', '0.001');
+      $('adMkMax').value = lsGet('ls.mkMax', '1');
+      $('adMkVol').value = lsGet('ls.mkVol', '1');
+    };
+
+    $('adminUnlock').onclick = () => {
+      if ($('adminCode').value === ADMIN_CODE) {
+        lsSet('ls.admin', 'on');
+        $('adminCode').value = '';
+        showAdmin();
+        fillFields();
+        haptic('success');
+      } else {
+        toast('Wrong code');
+        haptic('error');
+      }
+    };
+    $('adminClose').onclick = () => { lsSet('ls.admin', 'off'); showAdmin(); };
+
+    $('adNameSave').onclick = () => {
+      const n = $('adName').value.trim().slice(0, 20) || 'User';
+      lsSet('ls.name', n);
+      renderProfile();
+      toast('Name saved');
+    };
+    $('adCoinsSet').onclick = () => { Wallet.adminSet({ balance: num('adCoins') }); toast('Balance set'); };
+    document.querySelectorAll('[data-add]').forEach((b) => {
+      b.onclick = () => { Wallet.adminSet({ balance: Wallet.balance() + Number(b.dataset.add) }); $('adCoins').value = Wallet.balance(); };
+    });
+    $('adLevelSet').onclick = () => { Wallet.adminSet({ level: num('adLevel') }); toast('VIP level set'); };
+
+    $('adMkSave').onclick = () => {
+      const min = num('adMkMin'), max = num('adMkMax'), vol = num('adMkVol');
+      if (!(min > 0) || !(max > min)) { toast('Max must be above min'); return; }
+      lsSet('ls.mkMin', String(min));
+      lsSet('ls.mkMax', String(max));
+      lsSet('ls.mkVol', String(clamp(vol || 1, 0.1, 10)));
+      toast('Market range saved');
+    };
+    $('adMkNowSet').onclick = () => {
+      const v = num('adMkNow');
+      if (!(v > 0)) { toast('Enter a price'); return; }
+      lsSet('ls.mkSet', v + '|' + Date.now());
+      toast('Price will jump on the next tick');
+    };
+    $('adMkReset').onclick = () => {
+      ['ls.mkMin', 'ls.mkMax', 'ls.mkVol'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } });
+      fillFields();
+      toast('Market defaults restored');
+    };
+
+    $('adDaily').onclick = () => { lsSet('ls.daily', '0'); renderDaily(); toast('Daily reward ready'); };
+    $('adWd').onclick = () => { lsSet('ls.wdStart', String(Date.now() - WEEK_MS - 1000)); renderWithdraw(); toast('Withdraw cooldown cleared'); };
+
+    Wallet.on(() => { renderProfile(); if (!$('adminPanel').hidden && document.activeElement !== $('adCoins')) { $('adCoins').value = Wallet.balance(); $('adLevel').value = Wallet.level(); } });
+    renderProfile();
+    showAdmin();
+    fillFields();
+  }
+
   function resetWallet() {
     if (running.size > 0) { toast('Finish the rounds in progress first'); return; }
     if (Native.isNative) { Native.send('confirmReset'); return; }
@@ -962,6 +1051,7 @@
     Wallet.on(refreshHud);
     refreshHud();
     $('resetBtn').onclick = resetWallet;
+    initAdmin();
 
     window.addEventListener('hashchange', showPage);
     showPage();

@@ -256,7 +256,7 @@
     const cfg = () => {
       const min = Number(lsGet('ls.mkMin', '0.001')) || 0.001;
       const max = Math.max(min * 1.01, Number(lsGet('ls.mkMax', '1')) || 1);
-      return { min: min, max: max, vol: clamp(Number(lsGet('ls.mkVol', '1')) || 1, 0.1, 10) };
+      return { min: min, max: max, vol: Math.max(0.0001, Number(lsGet('ls.mkVol', '1')) || 1) };
     };
     let lastForce = (lsGet('ls.mkSet', '') || '|').split('|')[1];
     // Small ticks most seconds, with occasional shocks so the tape jumps like a real market.
@@ -266,8 +266,8 @@
       if (force[1] && force[1] !== lastForce) { lastForce = force[1]; return clamp(Number(force[0]) || p, c.min, c.max); }
       const noise = (Math.random() - 0.5) * p * 0.02 * c.vol;
       const drift = p * 0.0008;
-      const shock = Math.random() < 0.05 * Math.min(c.vol, 4)
-        ? (Math.random() < 0.55 ? 1 : -1) * p * (0.10 + Math.random() * 0.40) * Math.min(c.vol, 2)
+      const shock = Math.random() < Math.min(1, 0.05 * c.vol)
+        ? (Math.random() < 0.55 ? 1 : -1) * p * (0.10 + Math.random() * 0.40) * c.vol
         : 0;
       return clamp(p + noise + drift + shock, c.min, c.max);
     };
@@ -818,6 +818,8 @@
     document.querySelectorAll('[data-add]').forEach((b) => {
       b.onclick = () => { Wallet.adminSet({ balance: Wallet.balance() + Number(b.dataset.add) }); $('adCoins').value = Wallet.balance(); };
     });
+    $('adNoLimit').checked = lsGet('ls.noBetLimit', 'off') === 'on';
+    $('adNoLimit').onchange = () => { lsSet('ls.noBetLimit', $('adNoLimit').checked ? 'on' : 'off'); Wallet.adminSet({}); };
     $('adLevelSet').onclick = () => { Wallet.adminSet({ level: num('adLevel') }); toast('VIP level set'); };
 
     $('adMkSave').onclick = () => {
@@ -825,7 +827,7 @@
       if (!(min > 0) || !(max > min)) { toast('Max must be above min'); return; }
       lsSet('ls.mkMin', String(min));
       lsSet('ls.mkMax', String(max));
-      lsSet('ls.mkVol', String(clamp(vol || 1, 0.1, 10)));
+      lsSet('ls.mkVol', String(vol > 0 ? vol : 1));
       toast('Market range saved');
     };
     $('adMkNowSet').onclick = () => {

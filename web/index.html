@@ -402,14 +402,15 @@
             <button type="button" data-add="10000000">+10M</button>
             <button type="button" id="adCoinsSet">Set</button>
           </div>
-          <label class="field">VIP level <input type="number" id="adLevel" min="1" max="1000" step="1" inputmode="numeric"></label>
+          <label class="field">VIP level <input type="number" id="adLevel" min="1" step="1" inputmode="numeric"></label>
           <button type="button" id="adLevelSet">Set level</button>
+          <label class="row-toggle">No max bet <input type="checkbox" id="adNoLimit" class="switch"></label>
         </div>
         <div class="panel">
           <span class="label">Admin: market</span>
           <label class="field">Min price <input type="number" id="adMkMin" step="any" inputmode="decimal"></label>
           <label class="field">Max price <input type="number" id="adMkMax" step="any" inputmode="decimal"></label>
-          <label class="field">Volatility (1 = normal) <input type="number" id="adMkVol" min="0.1" max="10" step="0.1" inputmode="decimal"></label>
+          <label class="field">Volatility (1 = normal) <input type="number" id="adMkVol" min="0" step="any" inputmode="decimal"></label>
           <div class="quick two"><button type="button" id="adMkSave">Save range</button><button type="button" id="adMkReset">Defaults</button></div>
           <label class="field">Jump to price now <input type="number" id="adMkNow" step="any" inputmode="decimal"></label>
           <button type="button" id="adMkNowSet">Jump</button>

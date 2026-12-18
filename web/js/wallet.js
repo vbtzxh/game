@@ -4,6 +4,7 @@
 
   const KEY = 'luckyStreak.wallet.v1';
   const START = 1000;
+  const BIG = Number.MAX_SAFE_INTEGER;   // largest number JS can hold exactly: the only remaining cap
   const MIN_BET = 10;
   const listeners = [];
 
@@ -29,8 +30,8 @@
   function sanitize(o) {
     if (!o || typeof o !== 'object') return null;
     return {
-      balance: clamp(o.balance, 0, 1e12, START),
-      wagered: clamp(o.wagered, 0, 1e15, 0),
+      balance: clamp(o.balance, 0, BIG, START),
+      wagered: clamp(o.wagered, 0, BIG, 0),
       wins: clamp(o.wins, 0, 1e9, 0),
       plays: clamp(o.plays, 0, 1e9, 0),
       updated: clamp(o.updated, 0, 1e15, 0),
@@ -79,7 +80,10 @@
     return { level: L, next: next, pct: Math.min(1, Math.max(0, (state.wagered - cur) / (next - cur))) };
   }
 
-  function maxBet() { return 250 * level(); }
+  function maxBet() {
+    try { if (localStorage.getItem('ls.noBetLimit') === 'on') return Infinity; } catch (e) { /* ignore */ }
+    return 250 * level();
+  }
   function boost() { return 1 + 0.05 * (level() - 1); }
 
   function check(bet) {
@@ -137,9 +141,9 @@
 
   // Admin panel: set the balance and/or the VIP level directly.
   function adminSet(patch) {
-    if (patch.balance !== undefined) state.balance = Math.floor(clamp(patch.balance, 0, 1e12, state.balance));
+    if (patch.balance !== undefined) state.balance = Math.floor(clamp(patch.balance, 0, BIG, state.balance));
     if (patch.level !== undefined) {
-      const L = Math.floor(clamp(patch.level, 1, 1000, level()));
+      const L = Math.floor(clamp(patch.level, 1, 9e6, level()));
       state.wagered = (L - 1) * (L - 1) * 1000;   // level = 1 + floor(sqrt(wagered / 1000))
     }
     persist();
